@@ -1,0 +1,408 @@
+/*
+  HANGUL QUEST — MOBILE REDESIGN
+  Add this file to the root of the repository as: mobile-redesign.css
+  Then add this line inside index.html's <head>:
+  <link rel="stylesheet" href="mobile-redesign.css">
+  This is an override stylesheet; it does not change lessons or saved progress.
+*/
+
+:root {
+  --bg: #101322;
+  --bg2: #171d32;
+  --card: #1c2540;
+  --line: #303d5e;
+  --fg: #f4f7ff;
+  --muted: #a6b2cc;
+  --jade: #50d6b0;
+  --verm: #ff786e;
+  --ochre: #ffd477;
+  --cobalt: #82aaff;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 100% -12%, rgba(91, 105, 190, .22), transparent 62%),
+    radial-gradient(760px 520px at -12% 105%, rgba(44, 177, 151, .12), transparent 62%);
+  background-attachment: scroll;
+}
+
+button, input, textarea, select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  min-height: 42px;
+}
+
+.wrap {
+  width: min(100%, 1120px);
+  padding: 22px clamp(14px, 3vw, 28px) calc(36px + env(safe-area-inset-bottom));
+}
+
+header {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.brand {
+  gap: 11px;
+}
+
+.logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+}
+
+.brand h1 {
+  font-size: clamp(23px, 4vw, 29px);
+}
+
+.stats {
+  gap: 7px;
+}
+
+.stat {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+nav {
+  position: relative;
+  z-index: 5;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+nav .ng {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 5px;
+}
+
+nav .ng::-webkit-scrollbar {
+  display: none;
+}
+
+nav a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 13px;
+  font-size: 13px;
+}
+
+.panel {
+  border-radius: 22px;
+  padding: clamp(17px, 3vw, 26px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .12);
+}
+
+.hero {
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.hero h2 {
+  font-size: clamp(29px, 5vw, 46px);
+}
+
+.btn {
+  min-height: 46px;
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+
+.btn.small {
+  min-height: 40px;
+}
+
+.stages {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 9px;
+}
+
+.stg {
+  min-height: 66px;
+  border-radius: 16px;
+  padding: 11px 12px;
+}
+
+.learn {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 9px;
+}
+
+.tile {
+  min-width: 0;
+  border-radius: 17px;
+}
+
+.tile:active, .stg:active, .chip:active, .opt:active {
+  transform: scale(.98);
+}
+
+.detail {
+  top: 12px;
+}
+
+.qcard {
+  border-radius: 24px;
+  padding: clamp(18px, 4vw, 28px);
+}
+
+.opts {
+  gap: 10px;
+}
+
+.opt {
+  min-height: 76px;
+  border-radius: 17px;
+  padding: 16px 12px;
+}
+
+.typer input {
+  min-height: 52px;
+  font-size: 20px;
+}
+
+.chip {
+  min-height: 42px;
+}
+
+.fcard {
+  height: clamp(270px, 55vw, 360px);
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  header {
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .brand {
+    width: 100%;
+  }
+
+  .stats {
+    width: 100%;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    margin: 0 -14px 16px;
+    padding: 8px 14px;
+    background: rgba(16, 19, 34, .92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(166, 178, 204, .12);
+  }
+
+  nav .ng {
+    flex: 1;
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 15px;
+  }
+
+  nav .nl {
+    display: none;
+  }
+
+  nav a {
+    flex: 0 0 auto;
+  }
+
+  .ngear {
+    min-height: 42px;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .assemble {
+    min-height: 170px;
+  }
+
+  .assemble .block {
+    font-size: 90px;
+  }
+
+  .learn {
+    grid-template-columns: 1fr;
+  }
+
+  .detail {
+    position: static;
+    order: -1;
+  }
+
+  .detail .big {
+    font-size: 108px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
+  }
+
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pgrid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .qcard {
+    padding: 22px 15px;
+  }
+
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .opt {
+    min-height: 82px;
+    font-size: 19px;
+  }
+
+  .opt.g {
+    font-size: 38px;
+  }
+
+  .lopts, .lmatch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lopts button {
+    min-height: 72px;
+    padding: 15px 10px;
+  }
+
+  .path {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .punit {
+    max-width: calc(100% - 12px);
+  }
+
+  .pnl {
+    display: none;
+  }
+
+  .rules td, .rules th {
+    padding: 9px 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand h1 {
+    font-size: 23px;
+  }
+
+  .stat {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .stages {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stg {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .ring {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ring span {
+    width: 25px;
+    height: 25px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tile .g {
+    font-size: 32px;
+  }
+
+  .opts {
+    gap: 8px;
+  }
+
+  .opt {
+    min-height: 72px;
+    padding: 14px 8px;
+    font-size: 17px;
+  }
+
+  .opt.g {
+    font-size: 34px;
+  }
+
+  .lopts, .lmatch {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .typer {
+    gap: 7px;
+  }
+
+  .typer input {
+    padding: 12px 9px;
+  }
+
+  .brow {
+    gap: 6px;
+  }
+
+  .brow button {
+    min-width: 43px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
