@@ -803,6 +803,11 @@ body[data-v=home] .hlisten small{display:none}
 .ghow{max-width:560px;margin:14px auto 0;padding:12px 16px;border-radius:14px;background:rgba(232,194,122,.08);border:1px solid rgba(232,194,122,.3);font-size:16px;line-height:1.55;text-align:left}
 .gkey{display:inline-block;margin-left:6px}
 @media (max-width:600px){.gb b{font-size:20px}.gb{padding:7px 9px;min-width:44px}.gsay{font-size:17px}}
+
+.gbreak{margin:14px auto 0;max-width:620px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px dashed #33406a}
+.gbreak .gbrow{padding:2px}.gbeq{margin:6px 0 0;font-size:16px;color:#efe6cf}
+.gbreaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:12px}.gbreaks .gbreak{margin:0}
+.gbreak .gb b{font-size:20px}
 </style>
  <link rel="stylesheet" href="hangul-quest-glass%20(1).css">
 </head>
@@ -1958,6 +1963,16 @@ const GSIMPLE={
  p12:{say:'<b>맛있어요</b> = tasty, <b>맛없어요</b> = not tasty. <b>하고</b> = "and" between two things.',ex:[[['김치','kimchi'],['가','tag',1],['맛있어요','is tasty',1]],[['사과','apple'],['하고','and',1],['빵','bread'],['주세요','please give me',1]]]}
 };
 function gBlocks(ex,ko){return `<div class="gbrow" data-hear="${esc(ko)}">${ex.map(b=>`<span class="gb ${b[2]?'end':''}"><b>${esc(b[0])}</b><i>${esc(b[1])}</i></span>`).join('')}<span class="gbplay">🔊</span></div>`}
+
+/* word-by-word breakdown for sentences: 이거 + 김치 + 예요 = This is kimchi */
+const GW={'저는':'I','이거':'this','주세요':'please give me','있어요':'have / there is','없어요':'don’t have / there isn’t','아파요':'hurts','가요':'go','가요!':'go!','먹어요':'eat','마셔요':'drink','좋아해요':'like','먹고':'eat','마시고':'drink','가고':'go','공부하고':'study','자고':'sleep','되고':'become','싶어요':'want to','싶어요.':'want to','어디예요?':'where is?','안':'not','먹었어요':'ate','마셨어요':'drank','갔어요':'went','맛있어요':'tasty','맛없어요':'not tasty',
+ '네,':'yes','네':'yes','감사합니다':'thank you','아니요,':'no','괜찮아요':'it’s okay','정말':'really','미안해요':'sorry','잠깐만':'just a moment','기다려':'wait','이거':'this','얼마예요?':'how much is it?','너무':'so / very','재미있어요':'fun','잘':'well','모르겠어요':'don’t know','알겠어요':'got it','진짜요?':'really?','대박!':'awesome!','불러요':'is full','졸려요':'sleepy','같이':'together','봐요':'see (you)','다시':'again','말해':'say','천천히':'slowly','다음에':'next time'};
+const GEND=[['이에요','am / is'],['예요','is'],['하고','and'],['이','tag'],['가','tag'],['을','tag'],['를','tag'],['에','to']];
+const GNX={한국어:'Korean',배:'stomach',자다:'sleep'};
+function gGloss(ko){const out=[];for(let t of ko.split(' ')){const clean=t.replace(/[.!?,]$/,'');if(GW[t]||GW[clean]){out.push([clean,GW[t]||GW[clean],0]);continue}
+  let done=false;for(const [e,m] of GEND){if(clean.endsWith(e)){const n=clean.slice(0,-e.length);const nm=GN[n]?GNB(n):GNX[n];if(n&&nm){out.push([n,nm,0],[e,m,1]);done=true;break}}}
+  if(!done){const nm=GN[clean]?GNB(clean):GNX[clean];out.push([clean,nm||'…',nm?0:1])}}return out}
+function gBreak(ko,en){const g=gGloss(ko);if(!g.length||g.every(x=>x[1]==='…'))return '';return `<div class="gbreak"><p class="tip" style="margin:0 0 6px">Word by word</p><div class="gbrow" data-hear="${esc(ko)}">${g.map(b=>`<span class="gb ${b[2]?'end':''}"><b>${esc(b[0])}</b><i>${esc(b[1])}</i></span>`).join('')}<span class="gbplay">🔊</span></div><p class="gbeq">= ${esc(en)}</p></div>`}
 function gS(){S.gram=S.gram||{};GPAT.forEach(p=>{S.gram[p.id]=S.gram[p.id]||{st:0,best:0,n:0,seen:0}});return S.gram}
 function gItem(s,pid){const id='gs:'+s.ko;if(!BY[id])BY[id]={id,stage:'gram',pos:'gsent',glyph:s.ko,rom:'',meaning:s.en,lvl:0,ex:'',pron:s.ko,emo:''};BY[id].pid=pid;BY[id].part=s.part;return BY[id]}
 function gTiles(s){const toks=s.ko.split(' '),extra=[];if(s.part){const [n,opts,ri]=s.part,tok=toks.find(t=>t.startsWith(n+opts[ri]));if(tok)extra.push(tok.replace(n+opts[ri],n+opts[1-ri]))}
@@ -2169,6 +2184,8 @@ function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(1
     h+=`<p class="label">${e.gm?'Match each sentence to its meaning (tap Korean to hear it)':'Tap the pairs'}</p><div class="lmatch ${e.gm?'gm':''}"><div>${e.L.map(id=>`<button data-ml="${id}" class="${m.done.includes(id)?'ok':m.l===id?'on':m.bad&&m.bad[0]===id?'wrong':''}" ${m.done.includes(id)?'disabled':''}>${esc(BY[id].glyph)}<span class="orm">${esc(BY[id].rom)}</span></button>`).join('')}</div>
     <div>${e.R.map(id=>`<button data-mr="${id}" class="${m.done.includes(id)?'ok':m.bad&&m.bad[1]===id?'wrong':''}" ${m.done.includes(id)?'disabled':''}>${esc(shortM(BY[id].meaning))}</button>`).join('')}</div></div>`}
   if(!fb&&e.t!=='match'&&e.t!=='say'&&e.t!=='gteach')h+=`<p style="margin:14px 0 0"><button class="btn ghost small" id="lidk">🤔 Not sure? Show me <small style="opacity:.7">(no heart lost)</small></button></p>`;
+  if(fb&&it&&String(it.id).startsWith('gs:'))h+=gBreak(it.glyph,it.meaning);
+  if(fb&&e.t==='match'&&e.gm)h+=`<div class="gbreaks">${e.ids.map(id=>gBreak(BY[id].glyph,BY[id].meaning)).join('')}</div>`;
   if(fb)h+=`<div class="lfb ${LP.ok?'good':LP.idk?'idk':'bad'}"><div><b>${LP.idk?'💡 Here it is. Take a second to remember it:':LP.ok?(LP.near?'✅ Almost! Watch the spelling':['✅ Nice!','✅ Correct!','✅ Great!','✅ Yes!'][LP.i%4]):'❌ Correct answer:'}</b>${LP.grad?` <span class="lcombo">🔒 ${esc(BY[LP.grad].glyph)} locked in! A new word joins next.</span>`:''}${LP.k==='i'&&LP.ok&&!LP.grad&&e.id!=='tkintro'?` <span class="tip" style="margin-left:6px">${Math.min(INGOAL,inS().st[e.id]||0)}/${INGOAL} for this one</span>`:''}${LP.k==='m'&&LP.ok&&!LP.grad&&!e.rev?` <span class="tip" style="margin-left:6px">${memS().st[e.id]||0}/${MEMGOAL} in a row</span>`:''}${e.rev?` <span class="tip" style="margin-left:6px">${LP.back?'↺ This one goes back into your 3 words for more practice.':'↺ quick check on an old word'}</span>`:''}${LP.ok&&LP.combo>=3?` <span class="lcombo">🔥 ${LP.combo} in a row!</span>`:''}
     ${it&&e.t!=='match'?`<div style="margin-top:4px">${it.emo?it.emo+' ':''}<b style="font:500 22px var(--f-ko)">${esc(it.glyph)}</b>${it.rom?` · <b>${esc(it.rom)}</b>`:''} · ${esc(shortM(it.meaning))} ${hearBtn(it.glyph)}</div>${LP.k&&String(LP.k).startsWith('g:')&&it.part&&!LP.ok?`<div class="tip" style="margin-top:4px">📏 ${esc(it.part[0])} ends with ${bat(it.part[0])?'a bottom letter':'a vowel'} → <b>${esc(it.part[1][it.part[2]])}</b></div>`:''}${!LP.ok&&hookOf(it)?`<div class="tip" style="margin-top:4px">🧠 ${esc(hookOf(it))}</div>`:''}`:''}</div><button class="btn" id="lcont">Continue ↵</button></div>`;
   return h+`</div></div>`}
