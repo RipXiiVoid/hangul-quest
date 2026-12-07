@@ -673,6 +673,8 @@ header{gap:8px;margin-bottom:12px}
 .lsko{font:500 40px/1.35 var(--f-ko);margin:18px 0;word-break:keep-all}.lsen{font-size:22px;color:var(--muted);min-height:32px;transition:.25s}.lsen.on{color:var(--fg,#fff);font-weight:600}
 .lscount{margin-top:24px;color:var(--muted);font-size:13px}.lsctl{justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media (max-width:600px){.lsko{font-size:30px}.lsen{font-size:18px}}
+.lmatch.gm button{font-size:16px;line-height:1.35;min-height:56px;padding:10px 12px;word-break:keep-all}
+.lmatch.gm [data-ml]{font-family:var(--f-ko)}
 </style>
  <link rel="stylesheet" href="hangul-quest-glass%20(1).css">
 </head>
@@ -1764,6 +1766,7 @@ function buildAuto(){const kw=myWords(),pool=n=>shuffle(kw).slice(0,n),R=rcS(),r
   {const G=gS(),nx=GPAT.find(p=>G[p.id].best<5)||rnd(GPAT),seen=GPAT.filter(p=>G[p.id].seen),add=[];
    if(!G[nx.id].seen)add.push({t:'gteach',id:'gt:'+nx.id,pid:nx.id},{...gEx(nx.id,0),src:'g'},{...gEx(nx.id,1),src:'g'});
    else{add.push({...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2))),src:'g'},{...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2)+1)),src:'g'});if(seen.length>1)add.push({...gEx(rnd(seen).id,Math.floor(Math.random()*3)),src:'g'})}
+   {const mp=[...new Set([nx.id,...seen.map(p=>p.id)])].filter(id=>G[id].seen||id===nx.id);const ph=G.p9&&G.p9.seen&&G.p9.best<5?['p9']:[];const m=gMatch(ph.length?ph.concat(mp.slice(0,1)):mp.slice(-3));if(m)add.push(m)}
    out.splice(Math.min(out.length,2),0,...add.slice(0,1));add.slice(1).forEach((x,q)=>out.splice(Math.min(out.length,5+q*4),0,x))}
   if(out.length<4&&kw.length>=4)shuffle(kw).slice(0,6).forEach(w=>out.push({...exAny(w,null),src:'x'}));
   return out.length?out:null}
@@ -1781,6 +1784,7 @@ Object.assign(GN,{화장실:'the toilet',역:'the station',가게:'the shop'});
 const GNB=w=>GN[w].replace(/^(a|an|the) /,'');
 const GCAT={food:['물','밥','우유','사과','빵','커피','김치','고기'],ppl:['친구','형','누나','동생'],job:['학생','선생님','의사'],body:['눈','코','입','손','머리'],place:['학교','병원','집','한국']};
 const EAT=['밥','사과','빵','김치','고기'],DRINK=['물','우유','커피'];
+const GPHR=[{ko:'네, 감사합니다.',en:'Yes, thank you.'},{ko:'아니요, 괜찮아요.',en:'No, it’s okay. / No thanks.'},{ko:'정말 미안해요.',en:'I’m really sorry.'},{ko:'잠깐만 기다려 주세요.',en:'Please wait a moment.'},{ko:'이거 얼마예요?',en:'How much is this?'},{ko:'정말 맛있어요.',en:'It’s really delicious.'},{ko:'너무 재미있어요.',en:'It’s so fun.'},{ko:'잘 모르겠어요.',en:'I’m not sure. / I don’t really know.'},{ko:'네, 알겠어요.',en:'Yes, got it.'},{ko:'진짜요? 대박!',en:'Really? Awesome!'},{ko:'배가 불러요.',en:'I’m full.'},{ko:'너무 졸려요.',en:'I’m so sleepy.'},{ko:'같이 가요!',en:'Let’s go together!'},{ko:'다음에 봐요.',en:'See you next time.'},{ko:'다시 말해 주세요.',en:'Please say it again.'},{ko:'천천히 말해 주세요.',en:'Please speak slowly.'}];
 const GPAT=[
  {id:'p1',name:'I am… / This is…',emo:'🙋',f:'N + 이에요 / 예요',rule:'If the word ends with a bottom letter (받침), add <b>이에요</b>. If it ends with a vowel, add <b>예요</b>.',ex:[['저는 학생이에요.','I am a student. (학생 ends in ㅇ → 이에요)'],['이거 커피예요.','This is coffee. (커피 ends in a vowel → 예요)']],
   make(){if(Math.random()<.4){const n=rnd(GCAT.job);return {ko:'저는 '+iEyo(n)+'.',en:'I am '+GN[n]+'.',n,part:[n,['이에요','예요'],bat(n)?0:1,'저는 ']}}const n=rnd(GCAT.food.concat(GCAT.place.slice(0,2)));return {ko:'이거 '+iEyo(n)+'.',en:'This is '+GN[n]+'.',n,part:[n,['이에요','예요'],bat(n)?0:1,'이거 ']}}},
@@ -1798,8 +1802,8 @@ const GPAT=[
   make(){const r=Math.random();if(r<.35){const n=rnd(EAT);return {ko:eulL(n)+' 먹고 싶어요.',en:'I want to eat '+GN[n]+'.',n,part:[n,['을','를'],bat(n)?0:1,'',' 먹고 싶어요.']}}if(r<.55){const n=rnd(DRINK);return {ko:eulL(n)+' 마시고 싶어요.',en:'I want to drink '+GNB(n)+'.',n,part:[n,['을','를'],bat(n)?0:1,'',' 마시고 싶어요.']}}if(r<.85){const n=rnd(['한국','학교','집','병원','가게']);return {ko:n+'에 가고 싶어요.',en:n==='집'?'I want to go home.':'I want to go to '+GN[n]+'.',n}}return rnd([{ko:'한국어를 공부하고 싶어요.',en:'I want to study Korean.',n:'한국어'},{ko:'자고 싶어요.',en:'I want to sleep.',n:'자다'},{ko:'의사가 되고 싶어요.',en:'I want to become a doctor.',n:'의사'}])}},
  {id:'p8',name:'Where is…?',emo:'📍',f:'N + 이 / 가 + 어디예요?',rule:'Bottom letter → <b>이</b>, vowel → <b>가</b>, then <b>어디예요?</b> (where is it?). Your voice goes up at the end, like a question.',ex:[['화장실이 어디예요?','Where is the toilet?'],['엄마가 어디예요?','Where is Mum?']],
   make(){const n=rnd(['화장실','화장실','학교','병원','역','가게','엄마','아빠','친구','형','누나']);return {ko:iGa(n)+' 어디예요?',en:'Where is '+(['엄마','아빠'].includes(n)?GN[n]:['친구','형','누나'].includes(n)?'my '+GNB(n):GN[n])+'?',n,part:[n,['이','가'],bat(n)?0:1,'',' 어디예요?']}}},
- {id:'p9',name:'Everyday phrases',emo:'💬',f:'Ready-made phrases',rule:'These come up in <b>every</b> conversation. No grammar to work out: learn them as whole chunks, like one long word.',ex:[['네, 감사합니다.','Yes, thank you.'],['이거 얼마예요?','How much is this?']],
-  make(){return rnd([{ko:'네, 감사합니다.',en:'Yes, thank you.'},{ko:'아니요, 괜찮아요.',en:'No, it’s okay. / No thanks.'},{ko:'정말 미안해요.',en:'I’m really sorry.'},{ko:'잠깐만 기다려 주세요.',en:'Please wait a moment.'},{ko:'이거 얼마예요?',en:'How much is this?'},{ko:'정말 맛있어요.',en:'It’s really delicious.'},{ko:'너무 재미있어요.',en:'It’s so fun.'},{ko:'잘 모르겠어요.',en:'I’m not sure. / I don’t really know.'},{ko:'네, 알겠어요.',en:'Yes, got it.'},{ko:'진짜요? 대박!',en:'Really? Awesome!'},{ko:'배가 불러요.',en:'I’m full.'},{ko:'너무 졸려요.',en:'I’m so sleepy.'},{ko:'같이 가요!',en:'Let’s go together!'},{ko:'다음에 봐요.',en:'See you next time.'},{ko:'다시 말해 주세요.',en:'Please say it again.'},{ko:'천천히 말해 주세요.',en:'Please speak slowly.'}])}},
+ {id:'p9',name:'Everyday phrases',emo:'💬',f:'Ready-made phrases',rule:'These come up in <b>every</b> conversation. No grammar to work out: learn them as whole chunks, like one long word.',get ex(){return GPHR.map(x=>[x.ko,x.en])},
+  make(){return rnd(GPHR)}},
  {id:'p10',name:'I don’t…',emo:'🙅',f:'안 + V',rule:'Put <b>안</b> (not) right before the verb. 먹어요 → <b>안</b> 먹어요 (I don’t eat). Everything else stays the same.',ex:[['고기를 안 먹어요.','I don’t eat meat.'],['학교에 안 가요.','I’m not going to school.']],
   make(){const r=Math.random();if(r<.4){const n=rnd(EAT);return {ko:eulL(n)+' 안 먹어요.',en:'I don’t eat '+(n==='사과'?'apples':GNB(n))+'.',n,part:[n,['을','를'],bat(n)?0:1,'',' 안 먹어요.']}}if(r<.7){const n=rnd(DRINK);return {ko:eulL(n)+' 안 마셔요.',en:'I don’t drink '+GNB(n)+'.',n,part:[n,['을','를'],bat(n)?0:1,'',' 안 마셔요.']}}const n=rnd(['학교','병원','가게','한국']);return {ko:n+'에 안 가요.',en:'I’m not going to '+GN[n]+'.',n}}},
  {id:'p11',name:'I did… (past)',emo:'⏪',f:'먹었어요 / 마셨어요 / 갔어요',rule:'Past tense: 먹어요 → 먹<b>었어요</b> (ate), 마셔요 → 마<b>셨어요</b> (drank), 가요 → <b>갔어요</b> (went). Same particles as before.',ex:[['밥을 먹었어요.','I ate rice.'],['학교에 갔어요.','I went to school.']],
@@ -1816,9 +1820,14 @@ function gEx(pid,stage){const P=GPAT.find(p=>p.id===pid),s=P.make(),it=gItem(s,p
   if(k==='gpart')return {t:'gpart',id:it.id,pid};
   if(k==='gorder')return {t:'order',id:it.id,pid,tiles:gTiles(s),n:s.ko.split(' ').length};
   return {t:'gwrite',id:it.id,pid}}
+function gMatch(pids,n){n=n||4;const ko=new Set(),en=new Set(),ids=[];const pool=[];pids.forEach(pid=>{const P=GPAT.find(p=>p.id===pid);for(let k=0;k<12;k++)pool.push([P.make(),pid])});
+  for(const [x,pid] of shuffle(pool)){const m=shortM(x.en);if(ko.has(x.ko)||en.has(m))continue;ko.add(x.ko);en.add(m);ids.push(gItem(x,pid).id);if(ids.length>=n)break}
+  if(ids.length<3)return null;const L=shuffle(ids.slice());let R=shuffle(ids.slice());for(let k=0;k<9&&R.join()===L.join();k++)R=shuffle(ids.slice());return {t:'match',ids,L,R,src:'g',gm:1}}
 function buildGram(pid){const G=gS(),ex=[],pids=pid==='mix'?GPAT.filter(p=>G[p.id].seen).map(p=>p.id):[pid];if(!pids.length)return null;
   pids.forEach(id=>{if(!G[id].seen)ex.push({t:'gteach',id:'gt:'+id,pid:id})});
-  for(let i=0;i<10;i++){const id=pids[i%pids.length],st=Math.min(2,Math.floor(i/(pid==='mix'?2:3.4)));ex.push(gEx(id,pid==='mix'?Math.floor(Math.random()*3):st))}return ex}
+  {const m=gMatch(pids);if(m)ex.push(m)}
+  for(let i=0;i<10;i++){const id=pids[i%pids.length],st=Math.min(2,Math.floor(i/(pid==='mix'?2:3.4)));ex.push(gEx(id,pid==='mix'?Math.floor(Math.random()*3):st));if(i===5){const m=gMatch(pids);if(m)ex.push(m)}}
+  {const m=gMatch(pids,5);if(m)ex.push(m)}return ex}
 GPAT.forEach(p=>{BY['gt:'+p.id]={id:'gt:'+p.id,stage:'gram',pos:'gteach',glyph:p.ex[0][0],rom:'',meaning:p.name,lvl:0,ex:'',pron:p.ex[0][0]}});
 function gAfter(e,ok,idk){if(!e.pid)return;const g=gS()[e.pid];g.n++;if(ok&&!idk){g.st++;g.best=Math.max(g.best,g.st)}else g.st=0}
 function startGram(pid){W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startPLes('g:'+pid)},0)}
@@ -1991,7 +2000,7 @@ function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(1
   else if(e.t==='type'){h+=`<p class="label">Type how it's read (romanised)</p><div class="big">${esc(it.glyph)}</div><p class="tip">means "${esc(shortM(it.meaning))}"</p>
     <form class="typer" id="ltf" style="max-width:420px;margin:12px auto 0"><input id="lti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. hakgyo" ${fb?'disabled':''} value="${fb?esc(LP.typed||''):''}"><button class="btn" ${fb?'disabled':''}>Check</button></form>`}
   else if(e.t==='match'){const m=LP.mt;
-    h+=`<p class="label">Tap the pairs</p><div class="lmatch"><div>${e.L.map(id=>`<button data-ml="${id}" class="${m.done.includes(id)?'ok':m.l===id?'on':m.bad&&m.bad[0]===id?'wrong':''}" ${m.done.includes(id)?'disabled':''}>${esc(BY[id].glyph)}<span class="orm">${esc(BY[id].rom)}</span></button>`).join('')}</div>
+    h+=`<p class="label">${e.gm?'Match each sentence to its meaning (tap Korean to hear it)':'Tap the pairs'}</p><div class="lmatch ${e.gm?'gm':''}"><div>${e.L.map(id=>`<button data-ml="${id}" class="${m.done.includes(id)?'ok':m.l===id?'on':m.bad&&m.bad[0]===id?'wrong':''}" ${m.done.includes(id)?'disabled':''}>${esc(BY[id].glyph)}<span class="orm">${esc(BY[id].rom)}</span></button>`).join('')}</div>
     <div>${e.R.map(id=>`<button data-mr="${id}" class="${m.done.includes(id)?'ok':m.bad&&m.bad[1]===id?'wrong':''}" ${m.done.includes(id)?'disabled':''}>${esc(shortM(BY[id].meaning))}</button>`).join('')}</div></div>`}
   if(!fb&&e.t!=='match'&&e.t!=='say'&&e.t!=='gteach')h+=`<p style="margin:14px 0 0"><button class="btn ghost small" id="lidk">🤔 Not sure? Show me <small style="opacity:.7">(no heart lost)</small></button></p>`;
   if(fb)h+=`<div class="lfb ${LP.ok?'good':LP.idk?'idk':'bad'}"><div><b>${LP.idk?'💡 Here it is. Take a second to remember it:':LP.ok?(LP.near?'✅ Almost! Watch the spelling':['✅ Nice!','✅ Correct!','✅ Great!','✅ Yes!'][LP.i%4]):'❌ Correct answer:'}</b>${LP.grad?` <span class="lcombo">🔒 ${esc(BY[LP.grad].glyph)} locked in! A new word joins next.</span>`:''}${LP.k==='i'&&LP.ok&&!LP.grad&&e.id!=='tkintro'?` <span class="tip" style="margin-left:6px">${Math.min(INGOAL,inS().st[e.id]||0)}/${INGOAL} for this one</span>`:''}${LP.k==='m'&&LP.ok&&!LP.grad&&!e.rev?` <span class="tip" style="margin-left:6px">${memS().st[e.id]||0}/${MEMGOAL} in a row</span>`:''}${e.rev?` <span class="tip" style="margin-left:6px">${LP.back?'↺ This one goes back into your 3 words for more practice.':'↺ quick check on an old word'}</span>`:''}${LP.ok&&LP.combo>=3?` <span class="lcombo">🔥 ${LP.combo} in a row!</span>`:''}
@@ -2017,10 +2026,10 @@ function bindPath(){
   on('#lsyes',()=>lpAnswer(true));on('#lsno',()=>lpAnswer(false));
   const f=$('#ltf');if(f){const inp=$('#lti');setTimeout(()=>inp&&inp.focus(),30);f.onsubmit=ev=>{ev.preventDefault();const it=BY[e.id],a=nrm(inp.value),r=nrm(it.rom);if(!a)return;LP.typed=inp.value;
     const d=lev(a,r);LP.near=d>0&&d<=(r.length>5?2:1);lpAnswer(d===0||LP.near)}}
-  main.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{LP.mt.l=b.dataset.ml;LP.mt.bad=null;renderWords()});
+  main.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{LP.mt.l=b.dataset.ml;LP.mt.bad=null;if(e.gm)playKo(BY[b.dataset.ml].glyph,undefined,true);renderWords()});
   main.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const m=LP.mt;if(!m.l)return;const r=b.dataset.mr;
     if(r===m.l){m.done.push(r);record(BY[r],true);LP.right++;LP.combo=(LP.combo||0)+1;sfx('ok');m.l=null;if(m.done.length===e.ids.length){LP.ok=true;LP.ans='';save();renderStats()}}
-    else{m.bad=[m.l,r];record(BY[m.l],false);LP.wrong++;LP.hearts--;LP.combo=0;sfx('bad');if(LP.k==='p')lpSrs(m.l,false);else LP.bad=(LP.bad||new Set()).add(m.l);m.l=null;if(LP.hearts<=0){LP.over='hearts'}}
+    else{m.bad=[m.l,r];record(BY[m.l],false);LP.wrong++;if(!(LP.k==='a'||LP.k==='m'||LP.k==='i'||LP.k==='r'||String(LP.k).startsWith('g:')))LP.hearts--;LP.combo=0;sfx('bad');if(e.gm)gAfter({pid:BY[m.l].pid},false,false);else if(LP.k==='p')lpSrs(m.l,false);else LP.bad=(LP.bad||new Set()).add(m.l);m.l=null;if(LP.hearts<=0){LP.over='hearts'}}
     save();renderWords()});
 }
 function gKey(k){if(!LP||LP.ok!==null)return;const e=LP.ex[LP.i];if(e.t!=='gwrite')return;LP.kb=LP.kb||[];
