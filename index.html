@@ -735,6 +735,64 @@ body[data-v=home] .hlisten small{display:none}
 @media (min-width:701px){body[data-v=home] #snav a{background:var(--hq-card)!important;color:#c9d0e2!important;border:1px solid var(--hq-line)!important;box-shadow:none!important}body[data-v=home] #snav a.on{background:var(--hq-cream)!important;color:#0b1020!important;border-color:var(--hq-cream)!important}}
 @media (min-width:701px){#snav .hqi{width:18px;height:18px;vertical-align:-4px;margin-right:6px}#snav a{display:inline-flex;align-items:center}}
 @media (max-width:330px){.hqmtxt{padding-right:0}.hqring{position:relative;right:auto;top:auto;margin-bottom:10px}}
+
+/* ---- Seoul Night theme: whole app, matches Home (ink, jade, cream, vermilion). Beats the glass layer on purpose. ---- */
+:root[data-hq="seoul"]{--bg:#0b1020;--bg2:#121a30;--card:#161e36;--line:#2a3456;--fg:#eef0f6;--muted:#9aa5c0;--jade:#4fae97;--verm:#d36a50;--ochre:#e8c27a;--cobalt:#8aa6e0;--glow1:rgba(0,0,0,0);--glow2:rgba(0,0,0,0);color-scheme:dark}
+:root[data-hq="seoul"] body{background:#0b1020!important;color:var(--fg)}
+:root[data-hq="seoul"] body:before{display:none!important}
+:root[data-hq="seoul"] :is(.panel,.qcard,.fcard .fcf,.fcard .fcb,.punit,.rdi,.word,.tile,.stg,.ex,.memc,.wbsteps li,.chunk,.vc,.rdtext .gap,.rdtext .tok,.hc,.kpi,.coach,.wb){background:#161e36!important;border:1px solid #2a3456!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-hq="seoul"] .hero>.panel:first-child{background:#161e36!important}
+:root[data-hq="seoul"] :is(.opt,.lopts button,.lmatch button,.brow button,.picker button,.speak,.typer input,.tiles button,.otiles button,.hkb button){background:#121a30!important;border:1px solid #2a3456!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--fg)}
+:root[data-hq="seoul"] :is(.opt,.lopts button,.lmatch button):hover:not(:disabled){border-color:#4a5a8a!important;background:#18213b!important;transform:none}
+:root[data-hq="seoul"] :is(.opt.right,.lopts button.right,.lmatch button.ok){background:rgba(79,174,151,.16)!important;border-color:#4fae97!important}
+:root[data-hq="seoul"] :is(.opt.wrong,.lopts button.wrong,.lmatch button.wrong){background:rgba(211,106,80,.16)!important;border-color:#d36a50!important}
+:root[data-hq="seoul"] .lmatch button.on{border-color:#efe6cf!important;background:#1e2846!important}
+:root[data-hq="seoul"] .btn{background:#4fae97!important;color:#08201a!important;border:0!important;box-shadow:0 3px 0 #3f9581!important}
+:root[data-hq="seoul"] .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3f9581!important}
+:root[data-hq="seoul"] .btn.red{background:#d36a50!important;color:#fff!important;box-shadow:0 3px 0 #a9503b!important}
+:root[data-hq="seoul"] .btn.ghost{background:transparent!important;color:var(--fg)!important;border:1px solid #2a3456!important;box-shadow:none!important}
+:root[data-hq="seoul"] .btn.ghost:hover{border-color:#4a5a8a!important}
+:root[data-hq="seoul"] :is(nav .ng,.ngear,.stat){background:#121a30!important;border:1px solid #2a3456!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-hq="seoul"] nav{background:transparent!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-hq="seoul"] nav a{color:#aab4cc!important}
+:root[data-hq="seoul"] nav a:hover{background:#18213b!important;color:#fff!important}
+:root[data-hq="seoul"] nav a.on,:root[data-hq="seoul"] #snav a.on{background:#efe6cf!important;color:#0b1020!important;box-shadow:none!important}
+:root[data-hq="seoul"] #snav a{background:#161e36!important;border:1px solid #2a3456!important;color:#c9d0e2!important;box-shadow:none!important}
+:root[data-hq="seoul"] .chip{background:#121a30!important;border:1px solid #2a3456!important;box-shadow:none!important}
+:root[data-hq="seoul"] .chip.on{background:#efe6cf!important;color:#0b1020!important;border-color:#efe6cf!important}
+:root[data-hq="seoul"] :is(.bar,.lprog){background:#121a30!important;border:1px solid #2a3456!important}
+:root[data-hq="seoul"] :is(.bar i,.lprog i){background:#4fae97!important}
+:root[data-hq="seoul"] .logo{background:#efe6cf!important;color:#0b1020!important;box-shadow:none!important;border:0!important}
+:root[data-hq="seoul"] :is(.stg.on,.punit.on,.tile.sel){border-color:#e8c27a!important;background:#1b2340!important;box-shadow:none!important}
+:root[data-hq="seoul"] .pnb{box-shadow:none!important;border:1px solid #2a3456!important}
+:root[data-hq="seoul"] .pnb.cur{background:#e8c27a!important;color:#0b1020!important}
+:root[data-hq="seoul"] :is(.qcard.good){box-shadow:0 0 0 1px #4fae97!important}:root[data-hq="seoul"] :is(.qcard.bad){box-shadow:0 0 0 1px #d36a50!important}
+:root[data-hq="seoul"] .lfb.good{background:rgba(79,174,151,.12)!important;border-color:#4fae97!important}
+:root[data-hq="seoul"] .lfb.bad{background:rgba(211,106,80,.12)!important;border-color:#d36a50!important}
+:root[data-hq="seoul"] .float{text-shadow:none!important}
+@media (max-width:700px){
+ header .stats{display:none!important}
+ #nav{display:flex;flex-direction:column;align-items:stretch;gap:6px;max-width:100%}
+ #nav .ng{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;justify-content:flex-start}
+ #nav .ng::-webkit-scrollbar{display:none}
+ #nav .ng a{flex:0 0 auto}
+ main table{display:block;overflow-x:auto;max-width:100%}
+ html,body{overflow-x:hidden}
+}
+@media (max-width:700px){:root[data-hq="seoul"] #snav{background:#121a30!important}:root[data-hq="seoul"] #snav a{background:none!important;border:0!important;color:#9aa5c0!important}:root[data-hq="seoul"] #snav a.on{color:#4fae97!important;background:rgba(79,174,151,.12)!important}}
+
+.gsay{max-width:600px;margin:12px auto 14px;font-size:19px;line-height:1.5}
+.gbwrap{display:flex;flex-direction:column;gap:10px;align-items:center;margin:6px 0}
+.gbrow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;justify-content:center;cursor:pointer;padding:6px;border-radius:14px}
+.gbrow:hover{background:rgba(255,255,255,.04)}
+.gb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:12px;background:#1e2846;border:1px solid #33406a;min-width:56px}
+.gb b{font:600 24px/1.2 var(--f-ko);color:#efe6cf}.gb i{font-style:normal;font-size:13px;color:#aab4cc}
+.gb.end{background:rgba(79,174,151,.14);border-color:#4fae97}.gb.end b{color:#7fd6c0}
+.gb.mini{display:inline-flex;padding:1px 7px;min-width:0;vertical-align:middle;border-radius:7px}.gb.mini b{font-size:12px}
+.gbplay{align-self:center;font-size:18px;opacity:.6;margin-left:4px}
+.ghow{max-width:560px;margin:14px auto 0;padding:12px 16px;border-radius:14px;background:rgba(232,194,122,.08);border:1px solid rgba(232,194,122,.3);font-size:16px;line-height:1.55;text-align:left}
+.gkey{display:inline-block;margin-left:6px}
+@media (max-width:600px){.gb b{font-size:20px}.gb{padding:7px 9px;min-width:44px}.gsay{font-size:17px}}
 </style>
  <link rel="stylesheet" href="hangul-quest-glass%20(1).css">
 </head>
@@ -921,7 +979,7 @@ if(window.HQ_RESTORE&&!S.restoreA){try{const R=window.HQ_RESTORE,tot=x=>(x.c||0)
   for(const f of ['srs','tkcan','star','rf','odds'])if(R[f])S[f]=Object.assign({},R[f],S[f]||{});
   S.restoreA=1;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S.secsFix){S.secs=Math.max(S.secs||0,4*3600);S.secsFix=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}} // time before the tracker existed (stated: 4h)
-function applyLook(){const r=document.documentElement;S.look=S.look||{theme:'dark',size:1,calm:false};if(S.look.theme==='dark')delete r.dataset.hq;else r.dataset.hq=S.look.theme;r.style.zoom=S.look.size||1;r.classList.toggle('calm',!!S.look.calm)}
+function applyLook(){const r=document.documentElement;S.look=S.look||{theme:'seoul',size:1,calm:false};if(!S.look.seoul1){S.look.seoul1=1;if(['dark','warm'].includes(S.look.theme))S.look.theme='seoul'}if(S.look.theme==='dark')delete r.dataset.hq;else r.dataset.hq=S.look.theme;r.style.zoom=S.look.size||1;r.classList.toggle('calm',!!S.look.calm)}
 applyLook();
 let lastAct=Date.now();['pointerdown','keydown','pointermove','wheel','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{capture:true,passive:true}));
 setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastAct<180000){S.secs=(S.secs||0)+5;S.dsecs=S.dsecs||{};const tk=today();S.dsecs[tk]=(S.dsecs[tk]||0)+5;if(S.secs%30===0)save()}},5000);
@@ -1871,6 +1929,25 @@ const GPAT=[
  {id:'p12',name:'It’s tasty / … and …',emo:'🍜',f:'N + 이/가 맛있어요 · N + 하고 + N',rule:'<b>맛있어요</b> = tasty, <b>맛없어요</b> = not tasty (same 이/가 rule). <b>하고</b> = "and" between two things: 사과<b>하고</b> 빵.',ex:[['김치가 맛있어요.','The kimchi is tasty.'],['사과하고 빵 주세요.','An apple and bread, please.']],
   make(){if(Math.random()<.55){const n=rnd(GCAT.food),y=Math.random()<.75;return {ko:iGa(n)+' '+(y?'맛있어요':'맛없어요')+'.',en:'The '+GNB(n)+(y?' is tasty.':' isn’t tasty.'),n,part:[n,['이','가'],bat(n)?0:1,'',' '+(y?'맛있어요':'맛없어요')+'.']}}const f=shuffle(GCAT.food.slice()),a=f[0],b=f[1];const cap=t=>t[0].toUpperCase()+t.slice(1);return {ko:a+'하고 '+b+' 주세요.',en:cap(GN[a])+' and '+GN[b]+', please.',n:a}}}
 ];
+const GSIMPLE={
+ p1:{say:'To say "I am ___" or "This is ___": put the thing first, then add <b>이에요</b> or <b>예요</b> at the end. It means "am / is".',ex:[[['저는','I'],['학생','student'],['이에요','am',1]],[['이거','this'],['커피','coffee'],['예요','is',1]]],
+   how:'Which ending? Look at the <b>last block</b> of the word.<br>생 has a letter underneath (ㅇ) → <b>이에요</b>.&nbsp; 피 has nothing underneath → <b>예요</b>.'},
+ p2:{say:'Say the thing, then <b>주세요</b>. It means "please give me". That’s it!',ex:[[['물','water'],['주세요','please give me',1]],[['김치','kimchi'],['주세요','please give me',1]]]},
+ p3:{say:'Thing + a little tag (<b>이</b> or <b>가</b>) + <b>있어요</b> (have) or <b>없어요</b> (don’t have).',ex:[[['형','older brother'],['이','tag',1],['있어요','I have',1]],[['우유','milk'],['가','tag',1],['없어요','there isn’t',1]]],
+   how:'Tag rule: letter underneath the last block → <b>이</b>. Nothing underneath → <b>가</b>. (Same idea as 이에요 / 예요.)'},
+ p4:{say:'Body part + tag (<b>이</b> / <b>가</b>) + <b>아파요</b> (hurts).',ex:[[['머리','head'],['가','tag',1],['아파요','hurts',1]],[['손','hand'],['이','tag',1],['아파요','hurts',1]]],
+   how:'머리 ends in 리 (nothing underneath) → 가.&nbsp; 손 has ㄴ underneath → 이.'},
+ p5:{say:'Place + <b>에</b> (to) + <b>가요</b> (go). 에 never changes.',ex:[[['학교','school'],['에','to',1],['가요','go',1]],[['집','home'],['에','to',1],['가요','go',1]]]},
+ p6:{say:'Korean puts the action <b>last</b>: "rice eat" instead of "eat rice". The food gets a tag: <b>을</b> or <b>를</b>.',ex:[[['밥','rice'],['을','tag',1],['먹어요','eat',1]],[['커피','coffee'],['를','tag',1],['좋아해요','like',1]]],
+   how:'Letter underneath → <b>을</b> (밥). Nothing underneath → <b>를</b> (커피).'},
+ p7:{say:'Same as before, but the action becomes "<b>want to</b> ___": 먹어요 (eat) → <b>먹고 싶어요</b> (want to eat).',ex:[[['밥','rice'],['을','tag',1],['먹고 싶어요','want to eat',1]],[['한국','Korea'],['에','to',1],['가고 싶어요','want to go',1]]]},
+ p8:{say:'Place or person + tag (<b>이</b> / <b>가</b>) + <b>어디예요?</b> (where is?). Make your voice go up at the end.',ex:[[['화장실','toilet'],['이','tag',1],['어디예요?','where is?',1]],[['엄마','Mum'],['가','tag',1],['어디예요?','where is?',1]]]},
+ p9:{say:'Ready-made phrases. No rules: learn each one as a whole, like a single long word. Tap any to hear it.'},
+ p10:{say:'Put <b>안</b> (not) right before the action. Everything else stays the same.',ex:[[['고기','meat'],['를','tag',1],['안','not',1],['먹어요','eat',1]],[['학교','school'],['에','to',1],['안','not',1],['가요','go',1]]]},
+ p11:{say:'Past tense: just change the ending. 먹어요 → <b>먹었어요</b> (ate), 가요 → <b>갔어요</b> (went).',ex:[[['밥','rice'],['을','tag',1],['먹었어요','ate',1]],[['학교','school'],['에','to',1],['갔어요','went',1]]]},
+ p12:{say:'<b>맛있어요</b> = tasty, <b>맛없어요</b> = not tasty. <b>하고</b> = "and" between two things.',ex:[[['김치','kimchi'],['가','tag',1],['맛있어요','is tasty',1]],[['사과','apple'],['하고','and',1],['빵','bread'],['주세요','please give me',1]]]}
+};
+function gBlocks(ex,ko){return `<div class="gbrow" data-hear="${esc(ko)}">${ex.map(b=>`<span class="gb ${b[2]?'end':''}"><b>${esc(b[0])}</b><i>${esc(b[1])}</i></span>`).join('')}<span class="gbplay">🔊</span></div>`}
 function gS(){S.gram=S.gram||{};GPAT.forEach(p=>{S.gram[p.id]=S.gram[p.id]||{st:0,best:0,n:0,seen:0}});return S.gram}
 function gItem(s,pid){const id='gs:'+s.ko;if(!BY[id])BY[id]={id,stage:'gram',pos:'gsent',glyph:s.ko,rom:'',meaning:s.en,lvl:0,ex:'',pron:s.ko,emo:''};BY[id].pid=pid;BY[id].part=s.part;return BY[id]}
 function gTiles(s){const toks=s.ko.split(' '),extra=[];if(s.part){const [n,opts,ri]=s.part,tok=toks.find(t=>t.startsWith(n+opts[ri]));if(tok)extra.push(tok.replace(n+opts[ri],n+opts[1-ri]))}
@@ -2051,9 +2128,10 @@ function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(1
     <div class="lopts ${k2e?'':'ko'} ${isSent(it)?'sent':''}">${e.opts.map((id,n)=>{const o=BY[id];const cls=fb?(id===e.id?'right':id===LP.pickId?'wrong':''):'';return `<button data-lo="${id}" class="${cls}" ${fb?'disabled':''}><small>${n+1}</small>${k2e?esc(shortM(o.meaning)):`${esc(o.glyph)}<span class="orm">${esc(o.rom)}</span>`}</button>`}).join('')}</div>`}
   else if(e.t==='pic'){h+=`<p class="label">Which picture is…</p>${pronWord(it,'big')}<div class="rm" style="font-size:18px">${esc(it.rom)}</div>
     <div class="lpics">${e.opts.map((id,n)=>{const o=BY[id],cls=fb?(id===e.id?'right':id===LP.pickId?'wrong':''):'';return `<button data-lo="${id}" class="${cls}" ${fb?'disabled':''}><small>${n+1}</small><span>${o.emo}</span><em>${esc(shortM(o.meaning))}</em></button>`}).join('')}</div>`}
-  else if(e.t==='gteach'){const P=GPAT.find(p=>p.id===e.pid);gS()[P.id].seen=1;h+=`<p class="label"><span style="color:var(--ochre)">NEW PATTERN</span></p><div class="lemo">${P.emo}</div><h2 style="margin:4px 0">${esc(P.name)}</h2><div class="gform">${esc(P.f)}</div>
-    <p style="max-width:560px;margin:10px auto">${P.rule}</p><div class="gexs">${P.ex.map(x=>`<button class="chunk" data-hear="${esc(x[0])}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('')}</div>
-    <p class="tip">Swap in any word you know and you've made a new sentence.</p><button class="btn" id="lcont" style="margin-top:12px">Let's try ↵</button></div></div>`;return h}
+  else if(e.t==='gteach'){const P=GPAT.find(p=>p.id===e.pid);gS()[P.id].seen=1;h+=`<p class="label"><span style="color:var(--ochre)">NEW PATTERN</span></p><div class="lemo">${P.emo}</div><h2 style="margin:4px 0">${esc(P.name)}</h2>${(()=>{const G=GSIMPLE[P.id];if(!G)return `<div class="gform">${esc(P.f)}</div><p style="max-width:560px;margin:10px auto">${P.rule}</p>`;
+      return `<p class="gsay">${G.say}</p>${G.ex?`<div class="gbwrap">${G.ex.map((x,i)=>gBlocks(x,P.ex[i][0])).join('')}</div><p class="tip" style="margin:4px 0 0">Tap a sentence to hear it. <span class="gkey"><span class="gb mini end"><b>green</b></span> = the grammar bit you're learning</span></p>`:''}${G.how?`<div class="ghow">💡 ${G.how}</div>`:''}`})()}
+    ${GSIMPLE[P.id]&&GSIMPLE[P.id].ex?'':`<div class="gexs">${P.ex.map(x=>`<button class="chunk" data-hear="${esc(x[0])}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('')}</div>`}
+    <p class="tip">${GSIMPLE[P.id]&&GSIMPLE[P.id].ex?'Swap the first word for any word you know and you’ve made a new sentence.':''}</p><button class="btn" id="lcont" style="margin-top:12px">Let's try ↵</button></div></div>`;return h}
   else if(e.t==='gpart'){const [n,opts,ri,pre,post]=it.part;h+=`<p class="label">Pick the right ending</p><div class="mn" style="font-size:22px">${esc(it.meaning)}</div>
     <div class="sentbig" style="margin:14px 0">${esc(pre||'')}${esc(n)}<span class="gblank ${fb?(LP.ok?'ok':'bad'):''}">${fb?esc(opts[ri]):'＿＿'}</span>${esc(post||'.')}</div>
     <p class="tip">Does <b class="ko">${esc(n)}</b> end with a bottom letter, or a vowel?</p>
@@ -2363,7 +2441,7 @@ function renderTopik(){
 }
 
 /* ---------- SETTINGS ---------- */
-const THEMES=[['dark','Dark','The original night look',['#171230','#251d4a','#34c4a2','#f0583f','#f5b83f']],['warm','Warm','Softer and warmer. Easiest on the eyes at night',['#221c19','#332a25','#86c7a6','#dd8565','#e5b765']],['black','Black','Pure black background',['#000','#101017','#34c4a2','#f0583f','#f5b83f']],['light','Light','Bright, for daytime',['#f6f4fb','#ffffff','#127f67','#cc3f27','#9c6406']],['contrast','High contrast','Strongest text, easiest to read',['#000','#000','#3dffb8','#ff6b4d','#ffd43d']]];
+const THEMES=[['seoul','Seoul Night','Navy, jade and cream, matches the Home screen',['#0b1020','#161e36','#4fae97','#d36a50','#e8c27a']],['dark','Dark','The original night look',['#171230','#251d4a','#34c4a2','#f0583f','#f5b83f']],['warm','Warm','Softer and warmer. Easiest on the eyes at night',['#221c19','#332a25','#86c7a6','#dd8565','#e5b765']],['black','Black','Pure black background',['#000','#101017','#34c4a2','#f0583f','#f5b83f']],['light','Light','Bright, for daytime',['#f6f4fb','#ffffff','#127f67','#cc3f27','#9c6406']],['contrast','High contrast','Strongest text, easiest to read',['#000','#000','#3dffb8','#ff6b4d','#ffd43d']]];
 function renderPrefs(){const L=S.look||(S.look={theme:'dark',size:1,calm:false});
   main.innerHTML=`<section><h2 style="font:30px var(--f-display);margin:0 0 6px">Settings</h2><p class="sub">Make the app comfortable for your eyes. Changes apply straight away and are saved on this PC.</p>
   <div class="panel" style="margin-bottom:16px"><p class="label">Colour theme</p><div class="thm">${THEMES.map(t=>`<button data-th="${t[0]}" class="${L.theme===t[0]?'on':''}"><b>${t[1]}${L.theme===t[0]?' ✓':''}</b><div class="sw">${t[3].map(c=>`<i style="background:${c}"></i>`).join('')}</div><small>${t[2]}</small></button>`).join('')}</div></div>
