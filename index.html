@@ -692,7 +692,7 @@ body[data-v=home] header{justify-content:flex-end;min-height:0;margin-bottom:8px
 .hqchips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .hqchips span{background:rgba(12,18,36,.78);border:1px solid var(--hq-line);border-radius:99px;padding:5px 11px;font-size:13px;color:#dfe4f1;white-space:nowrap}
 .hqcard{background:var(--hq-card)!important;border:1px solid var(--hq-line)!important;border-radius:20px;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.hqmain{display:block;padding:20px;margin-top:-46px;position:relative;z-index:2;margin-inline:10px}
+.hqmain{display:block;padding:20px;position:relative;z-index:2}
 .hqk{margin:0;color:var(--hq-mute);font-size:13px}
 .hqmain h3{margin:4px 0 8px;font:700 26px/1.1 system-ui,'Segoe UI',sans-serif;letter-spacing:-.02em}
 .hqprov{margin:0;font:500 17px/1.3 'Noto Serif KR','Nanum Myeongjo',serif;color:var(--hq-cream)}
@@ -717,8 +717,20 @@ body[data-v=home] .hlisten small{display:none}
  #snav a{flex:1;border:0!important;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11px;font-weight:700;border-radius:14px;background:none!important;color:var(--hq-mute)!important;box-shadow:none!important}
  #snav a.on{color:var(--hq-jade)!important;background:rgba(79,174,151,.12)!important}
  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
- .hqhan{font-size:52px}.hqbrand h2{font-size:26px}.hqmain{margin-inline:6px}
+ .hqhan{font-size:52px}.hqbrand h2{font-size:26px}
  .hqhero{aspect-ratio:auto;height:300px;max-height:none}
+}
+@media (min-width:900px){
+ .hqhome{max-width:980px;gap:18px}
+ .hqhero{aspect-ratio:auto;height:min(46vh,380px);max-height:none;background:linear-gradient(#0c1224,#1d2846)}
+ .hqscene{left:auto;right:0;width:64%;-webkit-mask-image:linear-gradient(to right,transparent,#000 30%);mask-image:linear-gradient(to right,transparent,#000 30%)}
+ .hqbrand{top:50%!important;transform:translateY(-50%)}
+ .hqhan{font-size:84px}.hqbrand{left:34px;top:30px}.hqbrand h2{font-size:42px}.hqbrand p{font-size:17px}.hqchips span{font-size:15px;padding:7px 14px}
+ .hqmain{padding:28px 30px}.hqmain h3{font-size:36px}.hqprov{font-size:22px}.hqprove,.hqk{font-size:15px}
+ .hqring{width:120px;height:120px;right:28px;top:24px}.hqmtxt{padding-right:140px}.hqring b{font-size:26px}.hqring span{font-size:12px}
+ .hqgo{min-height:68px;font-size:22px}
+ .hqtiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.hqt{min-height:150px;padding:20px}.hqt b{font-size:20px}.hqt span{font-size:14px}.hqi{width:26px;height:26px}
+ .hqgoal{padding:20px 24px}.hqgoal b{font-size:20px}
 }
 @media (min-width:701px){body[data-v=home] #snav a{background:var(--hq-card)!important;color:#c9d0e2!important;border:1px solid var(--hq-line)!important;box-shadow:none!important}body[data-v=home] #snav a.on{background:var(--hq-cream)!important;color:#0b1020!important;border-color:var(--hq-cream)!important}}
 @media (min-width:701px){#snav .hqi{width:18px;height:18px;vertical-align:-4px;margin-right:6px}#snav a{display:inline-flex;align-items:center}}
@@ -1946,7 +1958,7 @@ function hqScene(){let seed=7;const r=()=>(seed=seed*16807%2147483647)/214748364
   <rect width="400" height="260" fill="url(#hqsky)"/>${st}
   <circle cx="300" cy="62" r="24" fill="#efe6cf"/><circle cx="292" cy="56" r="4" fill="#e1d4b4"/><circle cx="306" cy="70" r="3" fill="#e1d4b4"/><circle cx="309" cy="54" r="2" fill="#e1d4b4"/>
   <path d="M0 178 L38 150 L74 166 L118 128 L160 158 L196 140 L240 168 L268 150 L300 160 L340 132 L400 156 L400 260 L0 260Z" fill="#202a47"/>
-  <path d="M150 260 L150 196 Q215 150 290 194 L290 260Z" fill="#18213b"/>
+  <path d="M120 260 Q150 208 200 192 Q222 186 244 190 Q292 200 320 236 Q330 250 334 260Z" fill="#18213b"/>
   <g fill="#2b3658"><rect x="219" y="104" width="4" height="72"/><rect x="214" y="128" width="14" height="8" rx="2"/><rect x="211" y="138" width="20" height="5" rx="2"/><rect x="220.4" y="84" width="1.2" height="22"/></g><rect x="216" y="130" width="10" height="2" fill="#e8c27a"/>
   <path d="M0 214 L0 260 L400 260 L400 222 Q330 206 270 218 Q200 230 130 214 Q60 200 0 214Z" fill="#141c33"/>
   <g transform="translate(58 176)"><path d="M-6 30 Q20 18 60 16 Q100 18 126 30 Q100 26 60 26 Q20 26 -6 30Z" fill="#0f1629"/><rect x="12" y="27" width="96" height="3" fill="#b4513f"/><rect x="16" y="30" width="88" height="30" fill="#121a30"/><g fill="#1c2540"><rect x="24" y="36" width="14" height="24"/><rect x="53" y="36" width="14" height="24"/><rect x="82" y="36" width="14" height="24"/></g><g fill="#e8c27a" opacity=".85"><rect x="27" y="40" width="8" height="10"/><rect x="85" y="40" width="8" height="10"/></g></g>
