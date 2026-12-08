@@ -839,7 +839,7 @@ body[data-v=home] .hlisten small{display:none}
     <div class="stats" id="stats"></div><a href="#prefs" class="ngear" title="Settings" aria-label="Settings">⚙️</a>
     <nav id="snav"><a href="#home" data-v="home"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg><span>Home</span></a><a href="#words" data-v="words" id="snpath"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Path</span></a><a href="#progress" data-v="progress"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg><span>Progress</span></a><a href="#" id="snmore"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>More</span></a></nav>
     <nav id="nav">
-      <div class="ng"><a href="#learn" data-v="learn">Letters</a><a href="#bottom" data-v="bottom">받침</a><a href="#mistakes" data-v="mistakes">Mistakes</a><a href="#topik" data-v="topik">TOPIK</a></div>
+      <div class="ng"><a href="#journey" data-v="journey">Journey</a><a href="#learn" data-v="learn">Letters</a><a href="#bottom" data-v="bottom">받침</a><a href="#mistakes" data-v="mistakes">Mistakes</a><a href="#topik" data-v="topik">TOPIK</a></div>
     </nav>
   </header>
   <main id="main"></main>
@@ -1225,7 +1225,9 @@ const PATH=[];ORDER.forEach(stg=>{const s=STAGES.find(x=>x.id===stg);PATH.push({
   PATH.push({kind:'lesson',boss:true,key:stg+'B',stage:stg,name:s.name+' review',show:s.ko.slice(0,1),ids:stageItems(stg).map(i=>i.id)})});
 const NODES=PATH.filter(p=>p.kind==='lesson');
 const lessonPct=l=>Math.round(l.ids.reduce((a,id)=>a+((S.items[id]||{}).b||0),0)/(l.ids.length*5)*100);
-const lessonDone=l=>lessonPct(l)>=(l.boss?80:70);
+const hangulProven=()=>(S.htests||[]).some(t=>t.n&&t.score/t.n>=0.9);
+const lessonDone=l=>hangulProven()||lessonPct(l)>=(l.boss?80:70);
+const hangulPct=()=>hangulProven()?100:overall();
 const overall=()=>Math.round(ITEMS.reduce((a,i)=>a+((S.items[i.id]||{}).b||0),0)/(ITEMS.length*5)*100);
 function checkMilestones(){
   S.done=S.done||{};const fresh=[];
@@ -1245,9 +1247,9 @@ function roadPhases(){
   const medLesson=LESSONS.find(l=>l.med);
   const P=[
    {key:'p1',when:y<8?`Now · Years ${y}–8`:y===8?'Now · Year 8':'Year 8',to:new Date(a+(8-y)+1,6,31),title:'Read Hangul',korean:'Hangul + first 100 words',topik:0,
-    items:[['hangul','Finish the Hangul Journey on this app','Get your overall Hangul score to 80%',()=>overall()>=80],
+    items:[['hangul','Finish the Hangul Journey on this app','Get your overall Hangul score to 80%, or pass the 🔤 Hangul test (27/30+)',()=>overall()>=80||hangulProven()],
      ['streak30','Practise 30 days in a row','Little and often beats cramming',()=>longestStreak()>=30],
-     ['medw','Learn the 의대 words 🩺','병원, 의사, 환자, 심장 and more',()=>medLesson&&lessonDone(medLesson)],
+     ['medw','Learn the 의대 words 🩺','병원, 의사, 환자, 심장 and more',()=>medLesson&&lessonPct(medLesson)>=70],
      ['starter','Finish the 4 starter units','Words tab → Path: hello, food, family, body and hospital',()=>{const p=S.path||{};return ['s0','s1','s2','s3','s4','s5','s6','s7'].every(k=>p[k]>0)}]]},
    {key:'p1b',when:y===9?'Now · Year 9':'Year 9',to:new Date(a+(9-y)+1,6,31),title:'Start speaking',korean:'Basic speaking',topik:1,
     items:[['intro','Introduce yourself in Korean','안녕하세요, 저는 … 입니다: your name, age, school and that you want to be a doctor'],
@@ -1287,7 +1289,7 @@ function renderRoad(){
   const sel=S.road.sel!=null?S.road.sel:cur;
   const appDate=new Date(apply,6,6);const ms=appDate-now;const months=Math.max(0,Math.round(ms/2.63e9));
   let h=`<div class="road-h"><div><p class="label">Your goal</p><h2>Road to <em>서울대 의대</em></h2><p class="sub">Seoul National University · College of Medicine, March ${start}</p></div>
-  <div class="cd"><div><b>${Math.floor(months/12)}y ${months%12}m</b><span>until applications (July ${apply})</span></div><div><b>${overall()}%</b><span>Hangul</span></div>
+  <div class="cd"><div><b>${Math.floor(months/12)}y ${months%12}m</b><span>until applications (July ${apply})</span></div><div><b>${hangulPct()}%</b><span>Hangul</span></div>
   <label class="yr" for="ysel">School year <select id="ysel">${[7,8,9,10,11,12,13].map(n=>`<option ${n==y?'selected':''}>${n}</option>`).join('')}</select></label></div></div>
   <div class="phases">${P.map((p,i)=>{const n=p.items.filter(tickOn).length;const cls=['ph',i<cur?'past':'',i===cur?'now':'',p.goal?'gl':'',i===sel?'sel':''].join(' ');
     return `<button class="${cls}" data-i="${i}">${i===cur?'<span class="here">YOU ARE HERE</span>':''}<span class="dot">${p.goal?'★':i<cur?'✓':i+1}</span><span class="when">${p.when}</span><b>${p.title}</b><span class="tk">${n}/${p.items.length} done</span></button>`}).join('')}</div>`;
@@ -1419,7 +1421,7 @@ function wireWb(){const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
   on('#c4',()=>{W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startPLes(curLesson())},0)})}
 function renderJourney(){
   checkMilestones();
-  const cur=curNode(),done=NODES.filter(lessonDone).length,ov=overall();
+  const cur=curNode(),done=NODES.filter(lessonDone).length,ov=hangulPct();
   // layout
   let y=40,rows=[];let k=0;
   PATH.forEach(p=>{if(p.kind==='stage'){rows.push({...p,y});y+=110}else{const x=50+Math.sin(k*1.1)*26;rows.push({...p,x,y:y+40});y+=p.boss?160:140;k++}});
@@ -2532,7 +2534,7 @@ const TK=[
  {lv:6,test:'TOPIK II',cut:'230+ / 300',words:9000,cd:'Professional and academic work, fluently and accurately. Specialised topics. Not quite native.',can:['Follow a university lecture in Korean','Read Korean science or medical articles','Debate an unfamiliar topic fluently']}];
 function knownWords(){const sr=S.srs||{};let n=0;for(const id in sr)if(sr[id].iv>=1)n++;n+=ITEMS.filter(i=>(i.stage==='word'||i.stage==='custom')&&((S.items[i.id]||{}).b||0)>=3).length;return n}
 function topikEst(){
-  const hang=overall(),words=knownWords(),hours=(S.secs||0)/3600+(S.extraH||0);S.tkcan=S.tkcan||{};
+  const hang=hangulPct(),words=knownWords(),hours=(S.secs||0)/3600+(S.extraH||0);S.tkcan=S.tkcan||{};
   const vLv=TK.filter(t=>words>=t.words).length,hLv=LV_HOURS.filter(l=>hours>=l[1]).length;
   let cLv=0;for(const t of TK){if(t.can.every((_,k)=>S.tkcan[t.lv+'-'+k]))cLv=t.lv;else break}
   const est=hang<80?0:Math.min(vLv,hLv,cLv);
