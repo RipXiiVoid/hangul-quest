@@ -839,9 +839,7 @@ body[data-v=home] .hlisten small{display:none}
     <div class="stats" id="stats"></div><a href="#prefs" class="ngear" title="Settings" aria-label="Settings">⚙️</a>
     <nav id="snav"><a href="#home" data-v="home"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg><span>Home</span></a><a href="#words" data-v="words" id="snpath"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Path</span></a><a href="#progress" data-v="progress"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg><span>Progress</span></a><a href="#" id="snmore"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>More</span></a></nav>
     <nav id="nav">
-      <div class="ng"><span class="nl">Plan</span><a href="#journey" data-v="journey">Journey</a><a href="#topik" data-v="topik">TOPIK</a><a href="#progress" data-v="progress">Progress</a></div>
-      <div class="ng"><span class="nl">Learn</span><a href="#learn" data-v="learn">Letters</a><a href="#bottom" data-v="bottom">받침</a><a href="#mix" data-v="mix">Mix vowels</a><a href="#words" data-v="words">Words</a><a href="#speak" data-v="speak">Speak</a></div>
-      <div class="ng"><span class="nl">Practise</span><a href="#practice" data-v="practice">Quiz</a><a href="#focus" data-v="focus">Weak spots</a><a href="#mistakes" data-v="mistakes">Mistakes</a></div>
+      <div class="ng"><a href="#learn" data-v="learn">Letters</a><a href="#bottom" data-v="bottom">받침</a><a href="#mistakes" data-v="mistakes">Mistakes</a><a href="#topik" data-v="topik">TOPIK</a></div>
     </nav>
   </header>
   <main id="main"></main>
@@ -1377,19 +1375,22 @@ function awayInfo(){const t=today(),ks=Object.keys(S.days||{}).filter(k=>k<t&&S.
   const last=ks[ks.length-1],gap=Math.round((new Date(t+'T12:00:00')-new Date(last+'T12:00:00'))/864e5);return {last,gap}}
 /* ---------- TODAY COACH ---------- */
 if(!S.noNewSet){S.noNewSet=1;S.noNew=true}
+if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
-const noNewBanner=()=>!NONEW()&&S.newCap?`<div class="panel nonew">🌱 <b>New words are back on: 1 new lesson a day.</b> ${newToday()?'Today\'s new lesson is done ✓. The next one unlocks tomorrow.':'Today\'s new lesson is ready.'}</div>`:NONEW()?`<div class="panel nonew">🔒 <b>New words are paused.</b> You're practising the words you already have until they're solid. (Ask Claude to switch new words back on.)</div>`:'';
+const needGram=()=>!!S.newCap&&!newToday()&&!((tdy().gram||0)>=1);
+const nextPat=()=>{const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);return nx?nx.id:'mix'};
+const noNewBanner=()=>!NONEW()&&S.newCap?`<div class="panel nonew">🌱 <b>New words are back on: 1 new lesson a day.</b> ${newToday()?'Today\'s new lesson is done ✓. The next one unlocks tomorrow.':needGram()?'🔒 Do one ✍️ Make sentences round first, then today\'s new lesson unlocks.':'Today\'s new lesson is ready.'}</div>`:NONEW()?`<div class="panel nonew">🔒 <b>New words are paused.</b> You're practising the words you already have until they're solid. (Ask Claude to switch new words back on.)</div>`:'';
 function tdy(){const t=today();if(!S.td||S.td.day!==t){let d0=0,r0=0;try{d0=vocabStats().due;r0=rcReady().length}catch(e){}S.td={day:t,rc:0,rev:0,intro:0,les:0,mem:0,due0:d0,rc0:r0}}return S.td}
 function coachPlan(){const T=tdy(),due=vocabStats().due,rcN=rcReady().length,I=inS(),set=inSet(),solid=set.filter(w=>(I.st[w.id]||0)>=INGOAL).length,cur=curLesson(),steps=[];
   if(T.rc0||T.rc||rcN){const tg=Math.min(16,Math.max(8,T.rc0));steps.push({id:'c1',done:T.rc>=tg||(T.rc>0&&rcN===0),ic:'⚡',t:'Recall',d:rcN?`${rcN} words are ready to check before you forget them. Do ${Math.ceil(tg/8)} round${tg>8?'s':''} (${T.rc}/${tg}).`:'All caught up for now.',btn:'Recall'})}
   if(T.due0||T.rev){const tg=Math.min(30,T.due0||30);steps.push({id:'c2',done:T.rev>=tg||due===0,ic:'📅',t:'Daily reviews',d:`${due} due. Do at least ${tg} today (${Math.min(T.rev,tg)}/${tg}).`,btn:'Reviews'})}
   if(solid<set.length){const tw=set.filter(w=>I.taught[w.id]).sort((a,b)=>(I.st[a.id]||0)-(I.st[b.id]||0))[0];
     steps.push({id:'c3',done:T.intro>=20,ic:'🙋',t:'Intro drill',d:`${solid}/${set.length} sentences solid.${tw?` Focus: <b class="ko">${esc(tw.glyph)}</b>`:''} (${Math.min(T.intro,20)}/20 answers)`,btn:'Drill'})}
-  {const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);steps.push({id:'c6',done:(T.gram||0)>=1,ic:'✍️',t:'Make sentences',d:nx?`Pattern: ${esc(nx.name)} (best ${G[nx.id].best}/5 in a row)`:'All 6 patterns mastered. Mixed practice keeps them sharp.',btn:'Sentences'})}
+  {const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);steps.push({id:'c6',done:(T.gram||0)>=1,ic:'✍️',t:'Make sentences',d:nx?`Pattern: ${esc(nx.name)} (best ${G[nx.id].best}/5 in a row)`:`All ${GPAT.length} patterns mastered. Mixed practice keeps them sharp.`,btn:'Sentences'})}
   if(NONEW())steps.push({id:'c5',done:(T.prac||0)>=1,ic:'💪',t:'Practise my words',d:'One round with your weakest words (new words are paused).',btn:'Practise'});
-  else steps.push({id:'c4',done:T.les>=1,ic:'▶',t:'One new lesson',d:`${esc(UNITS[unitOf(cur)].lab)}`,btn:'Lesson'});
+  else steps.push({id:'c4',done:T.les>=1,ic:needGram()?'🔒':'▶',t:'One new lesson',d:needGram()?'Unlocks after one ✍️ Make sentences round.':`${esc(UNITS[unitOf(cur)].lab)}`,btn:'Lesson'});
   return steps}
 function coachTip(){const a=awayInfo(),st=streak(),T=tdy();
   if(st>=1&&!(S.days||{})[today()])return `⚠️ Your 🔥 ${st}-day streak ends at midnight unless you play one round today. 3 minutes is enough.`;
@@ -2148,7 +2149,7 @@ function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=so
   {const m=$('#hqmore');if(m)m.onclick=e=>{e.preventDefault();S.navAll=true;save();W.view='path';LP=null;location.hash='#words'};const pth=$('#hqpath');if(pth)pth.onclick=()=>{W.view='path';LP=null}}
   $('#hstart').onclick=()=>startAuto();}
 let LP=null;
-function startPLes(k){if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
+function startPLes(k){if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(!NONEW()&&needGram()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✍️ Build sentences first: one round, then your new lesson unlocks.');startPLes('g:'+nextPat());return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
   LP={k,ex,i:0,combo:0,hearts:5,total:ex.length,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},words:new Set(ex.flatMap(e=>e.ids||[e.id])),t0:Date.now()};renderWords()}
 function lpSrs(id,ok){const sr=srs(),t=dayNum();let x=sr[id];
   if(!x){if(ok){sr[id]={iv:1,due:t+1,n:1}}return}
@@ -2369,7 +2370,7 @@ function rdKey(e){if(location.hash!=='#words')return false;
   return false}
 function renderWords(){
   W.view=W.view||'path';
-  const top=`<div class="wtop"><div class="seg" role="group" aria-label="Words view"><button data-wv="path" class="${W.view==='path'?'on':''}">🛤️ Path</button><button data-wv="sent" class="${W.view==='sent'?'on':''}">✍️ Sentences</button><button data-wv="flash" class="${W.view==='flash'?'on':''}">🃏 Flashcards</button><button data-wv="read" class="${W.view==='read'?'on':''}">📖 Read</button><button data-wv="daily" class="${W.view==='daily'?'on':''}">📅 Daily reviews</button><button data-wv="drill" class="${W.view==='drill'?'on':''}">🔁 Drill one word</button></div><span class="tip">${VOC.length.toLocaleString()} words · beginner to advanced</span></div>`;
+  const top=`<div class="wtop"><div class="seg" role="group" aria-label="Words view"><button data-wv="path" class="${W.view==='path'?'on':''}">🛤️ Path</button><button data-wv="sent" class="${W.view==='sent'?'on':''}">✍️ Build sentences</button><button data-wv="flash" class="${W.view==='flash'?'on':''}">🃏 Flashcards</button><button data-wv="read" class="${W.view==='read'?'on':''}">📖 Read</button></div><span class="tip">${VOC.length.toLocaleString()} words · beginner to advanced</span></div>`;
   if(W.view==='sent'){main.innerHTML=top+renderSentHome();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});main.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>startGram(b.dataset.gp));const gm=$('#gmix');if(gm)gm.onclick=()=>startGram('mix');return}
   if(W.view==='flash'||W.view==='read'){main.innerHTML=(W.view==='read'&&RD.p?'':top)+(W.view==='flash'?renderFlash():renderRead());main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});W.view==='flash'?bindFlash():bindRead();return}
   if(W.view==='path'){main.innerHTML=(LP?'':wbCard()+top)+renderPath();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});bindPath();wireWb();return}
