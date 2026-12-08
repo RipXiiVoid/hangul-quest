@@ -2099,6 +2099,41 @@ const FTFIX={'일':'one (the number, 일 이 삼)','년':'year'};
 function ftMean(w){return ftFold(w.meaning)===ftFold(w.rom)?(FTFIX[w.glyph]||''):w.meaning}
 function ftWords(){const seen=new Set();return myWords().filter(w=>{const m=ftMean(w);if(!m)return false;const k=w.glyph+'|'+m.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
 function ftStart(){const ids=shuffle(ftWords().map(w=>w.id));FX={ids,i:0,res:[],shown:false,typed:''};location.hash='#test';render()}
+/* ---------- Hangul reading test ---------- */
+const HTI=[
+ ['A','ㄱ','g k gi giyeok kiyeok'],['A','ㄹ','r l rieul'],['A','ㅈ','j jieut'],['A','ㅊ','ch chieut'],['A','ㅓ','eo'],['A','ㅡ','eu'],['A','ㅐ','ae'],['A','ㅕ','yeo'],['A','ㅍ','p pieup'],['A','ㅎ','h hieut'],
+ ['B','머','meo'],['B','노','no'],['B','수','su'],['B','쥬','jyu'],['B','채','chae'],['B','퇴','toe twe'],['B','뭐','mwo'],['B','의','ui eui'],
+ ['C','산','san'],['C','밥','bap bab'],['C','꽃','kkot kkoch'],['C','닭','dak dalk'],['C','곰','gom kom'],['C','강','gang kang'],
+ ['D','바나나','banana'],['D','컴퓨터','keompyuteo'],['D','학교','hakgyo hakkyo'],['D','떡볶이','tteokbokki ddeokbokki tteokpokki'],['D','서울대학교','seouldaehakgyo seouldaehakkyo'],['D','축구','chukgu chukku']];
+const HTP={A:'Single letters',B:'Syllables',C:'Bottom letters (받침)',D:'Read new words'};
+let HX=null;
+const htN=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,'');
+function htStart(){const ord=[];['A','B','C','D'].forEach(P=>{const g=HTI.map((x,i)=>i).filter(i=>HTI[i][0]===P);for(let i=g.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[g[i],g[j]]=[g[j],g[i]]}ord.push(...g)});HX={ids:ord,i:0,res:[]};renderHTest()}
+function renderHTest(){if(!HX){const last=(S.htests||[]).slice(-1)[0];
+  main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><p class="label">Hangul test</p><h2 style="margin:6px 0">🔤 Can you read Hangul?</h2>
+  <p class="sub">${HTI.length} questions, easy to hard: single letters, syllables, bottom letters (받침), then real words you haven’t learned. Type how each one <b>sounds</b> in English letters (like <b>ga</b> for 가). No hints.</p>
+  ${last?`<p class="tip">Last time: <b>${last.score}/${last.n}</b> (${Math.round(last.score/last.n*100)}%) on ${esc(last.d)}</p>`:''}
+  <button class="btn" id="htgo" style="margin-top:12px;min-width:220px">Start the test</button></section>`;$('#htgo').onclick=htStart;return}
+  if(HX.i>=HX.ids.length){const ok=HX.res.filter(r=>r.ok).length,n=HX.ids.length,pct=Math.round(ok/n*100);
+   const part={};['A','B','C','D'].forEach(P=>{const rs=HX.res.filter(r=>HTI[r.k][0]===P);part[P]=[rs.filter(r=>r.ok).length,rs.length]});
+   const miss=HX.res.filter(r=>!r.ok);
+   if(!HX.saved){HX.saved=1;(S.htests=S.htests||[]).push({d:today(),score:ok,n,part,miss:miss.map(r=>HTI[r.k][1]+'='+(r.typed||'-'))});save()}
+   main.innerHTML=`<section class="panel" style="max-width:720px;margin:0 auto;text-align:center"><p class="label">Hangul test: result</p><div style="font:800 64px/1 var(--f-display);margin:10px 0">${ok}<span style="font-size:30px;color:var(--muted)">/${n}</span></div>
+   <h2 style="margin:4px 0">${pct>=90?'You can read Hangul 🏆':pct>=75?'Strong reader 💪':pct>=50?'Good base, some gaps 👍':'Letters need work 📚'}</h2><p class="sub">${pct}% correct</p>
+   <div class="ftmiss" style="margin-top:14px">${['A','B','C','D'].map(P=>`<div class="ftm"><b style="font-size:22px">${part[P][0]}/${part[P][1]}</b><i>${HTP[P]}</i></div>`).join('')}</div>
+   ${miss.length?`<p class="label" style="margin-top:18px">Missed (${miss.length})</p><div class="ftmiss">${miss.map(r=>{const it=HTI[r.k];return `<div class="ftm"><b>${esc(it[1])}</b><span>${esc(it[2].split(' ')[0])}</span><em>you: ${esc(r.typed||'(blank)')}</em></div>`}).join('')}</div>`:'<p class="tip">Not a single miss. 🔥</p>'}
+   <div class="row" style="justify-content:center;gap:10px;margin-top:16px"><a class="btn" href="#home">Home</a><button class="btn ghost" id="htagain">Take it again</button></div></section>`;
+   $('#htagain').onclick=htStart;return}
+  const k=HX.ids[HX.i],it=HTI[k],r=HX.res[HX.i];
+  main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost small" id="htquit">✕</button><span class="sub" style="margin:0">${HX.i+1} / ${HX.ids.length} · ✅ ${HX.res.filter(x=>x.ok).length}</span></div>
+  <div class="lprog" style="margin:10px 0 18px"><i style="width:${HX.i/HX.ids.length*100}%"></i></div>
+  <p class="label">${HTP[it[0]]} · what does it sound like?</p><div class="ko" style="font-size:clamp(56px,12vw,96px);line-height:1.15;margin:6px 0 16px">${esc(it[1])}</div>
+  <input id="htin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the sound" value="${esc(r?r.typed:'')}" ${r?'disabled':''} style="width:100%;max-width:420px;font:600 22px var(--f-body);text-align:center;padding:12px;border-radius:14px;background:var(--bg2);color:var(--fg);border:2px solid ${r?(r.ok?'var(--jade)':'var(--verm)'):'var(--line)'}">
+  ${r?`<div class="lfb ${r.ok?'good':'bad'}" style="margin-top:14px;text-align:left"><div><b>${r.ok?'✅ Correct':'❌ Not quite'}</b> <span class="sub">${esc(it[2].split(' ')[0])}</span></div><span class="row" style="gap:8px">${!r.ok&&r.typed?'<button class="btn ghost small" id="httypo">Typo – count it</button>':''}<button class="btn" id="htnext">Next ↵</button></span></div>`:`<div style="margin-top:14px"><button class="btn" id="htcheck" style="min-width:180px">Check ↵</button> <button class="btn ghost" id="htskip">I don’t know</button></div>`}</section>`;
+  $('#htquit').onclick=()=>{HX=null;location.hash='#home'};
+  const check=skip=>{if(HX.res[HX.i])return;const typed=skip?'':$('#htin').value.trim();if(!skip&&!typed)return;const ok=!skip&&it[2].split(' ').includes(htN(typed));HX.res[HX.i]={k,typed,ok};if(ok&&it[0]!=='A')try{playKo(it[1],undefined,true)}catch(e){}renderHTest()};
+  const next=()=>{HX.i++;renderHTest()};
+  if(r){$('#htnext').onclick=next;$('#htnext').focus();const ty=$('#httypo');if(ty)ty.onclick=()=>{r.ok=true;r.typo=1;renderHTest()}}else{const inp=$('#htin');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(false)}};$('#htcheck').onclick=()=>check(false);$('#htskip').onclick=()=>check(true)}}
 function renderTest(){if(!FX){const n=myWords().length;const last=(S.tests||[]).slice(-1)[0];
   main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><p class="label">Final test</p><h2 style="margin:6px 0">📝 All ${ftWords().length} of your words, once</h2>
   <p class="sub">You see the English. Type how the Korean <b>sounds</b> in English letters (like <b>sagwa</b> for apple). Small spelling slips count as right. No hints, no hearts, no second tries.</p>
@@ -2124,6 +2159,7 @@ function renderTest(){if(!FX){const n=myWords().length;const last=(S.tests||[]).
   const next=()=>{FX.i++;renderTest()};
   if(r){$('#ftnext').onclick=next;$('#ftnext').focus();const ty=$('#fttypo');if(ty)ty.onclick=()=>{r.ok=true;r.typo=1;try{const st0=st(w.id);st0.w=Math.max(0,st0.w-1);st0.c++;S.correct++}catch(e){}save();renderTest()}}else{const inp=$('#ftin');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(false)}};$('#ftcheck').onclick=()=>check(false);$('#ftskip').onclick=()=>check(true)}
 }
+document.addEventListener('keydown',e=>{if(location.hash!=='#htest'||!HX||!HX.res[HX.i]||e.key!=='Enter')return;if(HX.i>=HX.ids.length)return;e.preventDefault();e.stopPropagation();HX.i++;renderHTest()},true);
 document.addEventListener('keydown',e=>{if(location.hash!=='#test'||!FX||!FX.res[FX.i]||e.key!=='Enter')return;if(FX.i>=FX.ids.length)return;e.preventDefault();e.stopPropagation();FX.i++;renderTest()},true);
 function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=solidCount(),G=gS(),nx=GPAT.find(p=>G[p.id].best<5);
   const pct=tw?Math.round(sw/tw*100):0,R=34,C=2*Math.PI*R,pm=GPAT.filter(p=>G[p.id].best>=5).length,isd=inSet().filter(w=>(inS().st[w.id]||0)>=INGOAL).length;
@@ -2143,6 +2179,7 @@ function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=so
    <a href="#" class="hqcard hqt" id="hqmore">${hqIc('more')}<b>More</b><span>Flashcards, reading, all modes</span></a>
   </div>
   <a href="#test" class="hqcard hqtest" onclick="FX=null"><span>📝</span><div><b>Final test</b><i>All ${ftWords().length} of your words, once. Type how they sound.</i></div><em>${(S.tests||[]).length?`Last: ${S.tests.slice(-1)[0].score}/${S.tests.slice(-1)[0].n}`:'Start →'}</em></a>
+  <a href="#htest" class="hqcard hqtest" onclick="HX=null"><span>🔤</span><div><b>Hangul test</b><i>30 letters, syllables and new words. Can you read them?</i></div><em>${(S.htests||[]).length?`Last: ${S.htests.slice(-1)[0].score}/${S.htests.slice(-1)[0].n}`:'Start →'}</em></a>
   <div class="hqcard hqgoal"><div><p class="hqk">Today’s goal</p><b>${done?'Done! Extra rounds still count.':`${RGOAL} quick rounds`}</b><span>${nx?`Now learning: ${esc(nx.name)}`:`Intro sentences ${isd}/${inSet().length}`}</span></div>
    <div class="hgoal">${[...Array(RGOAL).keys()].map(i=>`<span class="${i<n?'on':''}">${i<n?'✓':''}</span>`).join('')}</div></div>
   </section>`;
@@ -2759,7 +2796,7 @@ function render(){
   renderStats();
   if(v==='practice'){if(P){P.i>=P.n?renderSummary():(P.q&&!P.done?renderQuiz():nextQ())}else renderSetup()}
   else{if(v!=='practice')P=null;
-    document.body.dataset.v=v;if(v!=='listen')lsStop();if(v==='home')renderHome();else if(v==='listen')renderListen();else if(v==='test')renderTest();else if(v==='rapid')renderRapid();else if(v==='journey')renderJourney();else if(v==='focus'){FT='weak';renderFocus()}else if(v==='bottom'){FT='batchim';renderFocus()}else if(v==='mix'){renderMix()}else if(v==='prefs')renderPrefs();else if(v==='topik')renderTopik();else if(v==='words')renderWords();else if(v==='speak')renderSpeak();else if(v==='mistakes')renderMistakes();else if(v==='progress')renderProgress();else renderLearn();}
+    document.body.dataset.v=v;if(v!=='listen')lsStop();if(v==='home')renderHome();else if(v==='listen')renderListen();else if(v==='test')renderTest();else if(v==='htest')renderHTest();else if(v==='rapid')renderRapid();else if(v==='journey')renderJourney();else if(v==='focus'){FT='weak';renderFocus()}else if(v==='bottom'){FT='batchim';renderFocus()}else if(v==='mix'){renderMix()}else if(v==='prefs')renderPrefs();else if(v==='topik')renderTopik();else if(v==='words')renderWords();else if(v==='speak')renderSpeak();else if(v==='mistakes')renderMistakes();else if(v==='progress')renderProgress();else renderLearn();}
   scrollTo(0,0);
 }
 addEventListener('hashchange',render);
