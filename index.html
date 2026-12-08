@@ -819,6 +819,12 @@ body[data-v=home] .hlisten small{display:none}
  .qcard:has(.hkb){padding-left:10px!important;padding-right:10px!important}
 }
 @media (max-width:700px){body:has(#lquit) #snav{display:none!important}}
+
+.hqtest{display:flex;align-items:center;gap:14px;padding:14px 18px;text-decoration:none;color:var(--hq-text)!important;border-left:4px solid #e8c27a!important}
+.hqtest>span{font-size:26px}.hqtest div{flex:1;min-width:0}.hqtest b{display:block;font-size:17px}.hqtest i{font-style:normal;font-size:13px;color:var(--hq-mute)}.hqtest em{font-style:normal;font-weight:700;color:#e8c27a;white-space:nowrap}
+.ftmiss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;text-align:left;margin-top:8px}
+.ftm{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#121a30;border:1px solid #2a3456;cursor:pointer}
+.ftm b{font:600 22px var(--f-ko);color:#efe6cf}.ftm span{color:#7fd6c0;font-weight:700}.ftm i{font-style:normal;font-size:13px;color:#aab4cc}.ftm em{font-style:normal;font-size:12px;color:#e99a85}
 </style>
  <link rel="stylesheet" href="hangul-quest-glass%20(1).css">
 </head>
@@ -2078,6 +2084,44 @@ function hqScene(){let seed=7;const r=()=>(seed=seed*16807%2147483647)/214748364
   <rect y="236" width="400" height="24" fill="#0b1120"/><g fill="#e8c27a" opacity=".22"><rect x="38" y="240" width="40" height="1.5"/><rect x="214" y="241" width="10" height="1.5"/><rect x="96" y="246" width="26" height="1.2"/></g></svg>`}
 const HQI={path:'<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/>',listen:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',prog:'<path d="M5 20V12M12 20V5M19 20v-9"/>',more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',play:'<path d="M8 5v14l11-7z"/>'};
 const hqIc=(k,c='')=>`<svg class="hqi ${c}" viewBox="0 0 24 24" aria-hidden="true">${HQI[k]}</svg>`;
+
+/* ---------- 📝 Final test: every practised word once, English → type romanised ---------- */
+let FX=null;
+function ftFold(t){t=String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
+  t=t.replace(/eo/g,'o').replace(/eu/g,'u').replace(/ae/g,'e').replace(/oe/g,'e').replace(/ui/g,'i').replace(/wo/g,'o').replace(/ch/g,'j').replace(/k/g,'g').replace(/t/g,'d').replace(/p/g,'b').replace(/l/g,'r').replace(/sh/g,'s').replace(/(.)\1+/g,'$1');return t}
+function ftDist(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let pr=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
+function ftOk(typed,w){const a=ftFold(typed);if(!a)return false;const alts=[w.rom,...String(w.rom||'').split(/[\/,;]/),w.glyph&&typeof romanize==='function'?romanize(w.glyph):''].filter(Boolean);
+  return alts.some(r=>{const b=ftFold(r);if(!b)return false;const tol=b.length<=3?1:b.length<=7?2:3;if(b.length<=3&&a[0]!==b[0])return false;return ftDist(a,b)<=tol})}
+const FTFIX={'일':'one (the number, 일 이 삼)','년':'year'};
+function ftMean(w){return ftFold(w.meaning)===ftFold(w.rom)?(FTFIX[w.glyph]||''):w.meaning}
+function ftWords(){const seen=new Set();return myWords().filter(w=>{const m=ftMean(w);if(!m)return false;const k=w.glyph+'|'+m.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+function ftStart(){const ids=shuffle(ftWords().map(w=>w.id));FX={ids,i:0,res:[],shown:false,typed:''};location.hash='#test';render()}
+function renderTest(){if(!FX){const n=myWords().length;const last=(S.tests||[]).slice(-1)[0];
+  main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><p class="label">Final test</p><h2 style="margin:6px 0">📝 All ${ftWords().length} of your words, once</h2>
+  <p class="sub">You see the English. Type how the Korean <b>sounds</b> in English letters (like <b>sagwa</b> for apple). Small spelling slips count as right. No hints, no hearts, no second tries.</p>
+  ${last?`<p class="tip">Last time: <b>${last.score}/${last.n}</b> (${Math.round(last.score/last.n*100)}%) on ${esc(last.d)}</p>`:''}
+  <button class="btn" id="ftgo" style="margin-top:12px;min-width:220px">Start the test</button></section>`;$('#ftgo').onclick=ftStart;return}
+  if(FX.i>=FX.ids.length){const ok=FX.res.filter(r=>r.ok).length,n=FX.ids.length,pct=Math.round(ok/n*100);
+   if(!FX.saved){FX.saved=1;(S.tests=S.tests||[]).push({d:today(),score:ok,n});save()}
+   const miss=FX.res.filter(r=>!r.ok);
+   main.innerHTML=`<section class="panel" style="max-width:720px;margin:0 auto;text-align:center"><p class="label">Final test: result</p><div style="font:800 64px/1 var(--f-display);margin:10px 0">${ok}<span style="font-size:30px;color:var(--muted)">/${n}</span></div>
+   <h2 style="margin:4px 0">${pct>=90?'Outstanding 🏆':pct>=75?'Strong result 💪':pct>=50?'Good base, some gaps 👍':'Lots to review, that’s what the test is for 📚'}</h2><p class="sub">${pct}% correct</p>
+   ${miss.length?`<p class="label" style="margin-top:18px">Missed (${miss.length})</p><div class="ftmiss">${miss.map(r=>{const w=BY[r.id];return `<div class="ftm" data-hear="${esc(w.glyph)}"><b>${esc(w.glyph)}</b><span>${esc(w.rom)}</span><i>${esc(ftMean(w))}</i><em>you: ${esc(r.typed||'(blank)')}</em></div>`}).join('')}</div>
+   <p class="tip">These are now marked as mistakes, so they’ll come back in your rounds until they stick.</p>`:'<p class="tip">Not a single miss. 🔥</p>'}
+   <div class="row" style="justify-content:center;gap:10px;margin-top:16px"><a class="btn" href="#home">Home</a><button class="btn ghost" id="ftagain">Take it again</button></div></section>`;
+   $('#ftagain').onclick=ftStart;return}
+  const w=BY[FX.ids[FX.i]],r=FX.res[FX.i];
+  main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost small" id="ftquit">✕</button><span class="sub" style="margin:0">${FX.i+1} / ${FX.ids.length} · ✅ ${FX.res.filter(x=>x.ok).length}</span></div>
+  <div class="lprog" style="margin:10px 0 18px"><i style="width:${FX.i/FX.ids.length*100}%"></i></div>
+  <p class="label">Type it in Korean sounds</p><h2 style="font-size:clamp(26px,5vw,38px);margin:6px 0 16px">${esc(ftMean(w))}</h2>
+  <input id="ftin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. sagwa" value="${esc(r?r.typed:'')}" ${r?'disabled':''} style="width:100%;max-width:420px;font:600 22px var(--f-body);text-align:center;padding:12px;border-radius:14px;background:var(--bg2);color:var(--fg);border:2px solid ${r?(r.ok?'var(--jade)':'var(--verm)'):'var(--line)'}">
+  ${r?`<div class="lfb ${r.ok?'good':'bad'}" style="margin-top:14px;text-align:left"><div><b>${r.ok?'✅ Correct':'❌ Not quite'}</b> <span class="ko" style="font-size:24px;margin-left:8px">${esc(w.glyph)}</span> <span class="sub">${esc(w.rom)}</span></div><button class="btn" id="ftnext">Next ↵</button></div>`:`<div style="margin-top:14px"><button class="btn" id="ftcheck" style="min-width:180px">Check ↵</button> <button class="btn ghost" id="ftskip">I don’t know</button></div>`}</section>`;
+  $('#ftquit').onclick=()=>{FX=null;location.hash='#home'};
+  const check=skip=>{if(FX.res[FX.i])return;const typed=skip?'':$('#ftin').value.trim();if(!skip&&!typed)return;const ok=!skip&&ftOk(typed,w);FX.res[FX.i]={id:w.id,typed,ok};try{record(w,ok)}catch(e){}if(ok)playKo(w.glyph,undefined,true);save();renderTest()};
+  const next=()=>{FX.i++;renderTest()};
+  if(r){$('#ftnext').onclick=next;$('#ftnext').focus()}else{const inp=$('#ftin');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(false)}};$('#ftcheck').onclick=()=>check(false);$('#ftskip').onclick=()=>check(true)}
+}
+document.addEventListener('keydown',e=>{if(location.hash!=='#test'||!FX||!FX.res[FX.i]||e.key!=='Enter')return;if(FX.i>=FX.ids.length)return;e.preventDefault();e.stopPropagation();FX.i++;renderTest()},true);
 function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=solidCount(),G=gS(),nx=GPAT.find(p=>G[p.id].best<5);
   const pct=tw?Math.round(sw/tw*100):0,R=34,C=2*Math.PI*R,pm=GPAT.filter(p=>G[p.id].best>=5).length,isd=inSet().filter(w=>(inS().st[w.id]||0)>=INGOAL).length;
   main.innerHTML=`<section class="home hqhome">
@@ -2095,6 +2139,7 @@ function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=so
    <a href="#progress" class="hqcard hqt">${hqIc('prog')}<b>Progress</b><span>${sw}/${tw} words · ${pm}/${GPAT.length} patterns</span></a>
    <a href="#" class="hqcard hqt" id="hqmore">${hqIc('more')}<b>More</b><span>Flashcards, reading, all modes</span></a>
   </div>
+  <a href="#test" class="hqcard hqtest" onclick="FX=null"><span>📝</span><div><b>Final test</b><i>All ${ftWords().length} of your words, once. Type how they sound.</i></div><em>${(S.tests||[]).length?`Last: ${S.tests.slice(-1)[0].score}/${S.tests.slice(-1)[0].n}`:'Start →'}</em></a>
   <div class="hqcard hqgoal"><div><p class="hqk">Today’s goal</p><b>${done?'Done! Extra rounds still count.':`${RGOAL} quick rounds`}</b><span>${nx?`Now learning: ${esc(nx.name)}`:`Intro sentences ${isd}/${inSet().length}`}</span></div>
    <div class="hgoal">${[...Array(RGOAL).keys()].map(i=>`<span class="${i<n?'on':''}">${i<n?'✓':''}</span>`).join('')}</div></div>
   </section>`;
@@ -2711,7 +2756,7 @@ function render(){
   renderStats();
   if(v==='practice'){if(P){P.i>=P.n?renderSummary():(P.q&&!P.done?renderQuiz():nextQ())}else renderSetup()}
   else{if(v!=='practice')P=null;
-    document.body.dataset.v=v;if(v!=='listen')lsStop();if(v==='home')renderHome();else if(v==='listen')renderListen();else if(v==='rapid')renderRapid();else if(v==='journey')renderJourney();else if(v==='focus'){FT='weak';renderFocus()}else if(v==='bottom'){FT='batchim';renderFocus()}else if(v==='mix'){renderMix()}else if(v==='prefs')renderPrefs();else if(v==='topik')renderTopik();else if(v==='words')renderWords();else if(v==='speak')renderSpeak();else if(v==='mistakes')renderMistakes();else if(v==='progress')renderProgress();else renderLearn();}
+    document.body.dataset.v=v;if(v!=='listen')lsStop();if(v==='home')renderHome();else if(v==='listen')renderListen();else if(v==='test')renderTest();else if(v==='rapid')renderRapid();else if(v==='journey')renderJourney();else if(v==='focus'){FT='weak';renderFocus()}else if(v==='bottom'){FT='batchim';renderFocus()}else if(v==='mix'){renderMix()}else if(v==='prefs')renderPrefs();else if(v==='topik')renderTopik();else if(v==='words')renderWords();else if(v==='speak')renderSpeak();else if(v==='mistakes')renderMistakes();else if(v==='progress')renderProgress();else renderLearn();}
   scrollTo(0,0);
 }
 addEventListener('hashchange',render);
