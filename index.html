@@ -808,6 +808,17 @@ body[data-v=home] .hlisten small{display:none}
 .gbreak .gbrow{padding:2px}.gbeq{margin:6px 0 0;font-size:16px;color:#efe6cf}
 .gbreaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:12px}.gbreaks .gbreak{margin:0}
 .gbreak .gb b{font-size:20px}
+
+@media (max-width:600px){
+ .hkb{gap:5px;width:100%;max-width:100%}
+ .hkb>div{gap:3px;width:100%}
+ .hkb button{flex:1 1 0;min-width:0!important;height:44px;padding:0;font-size:17px;border-radius:8px}
+ .hkb button i{display:none}
+ .hkb button.wide{flex:1.6 1 0}.hkb button.wide2{flex:3 1 0}
+ .lcard:has(.hkb){padding-left:10px;padding-right:10px}
+ .qcard:has(.hkb){padding-left:10px!important;padding-right:10px!important}
+}
+@media (max-width:700px){body:has(#lquit) #snav{display:none!important}}
 </style>
  <link rel="stylesheet" href="hangul-quest-glass%20(1).css">
 </head>
