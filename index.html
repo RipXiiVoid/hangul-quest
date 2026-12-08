@@ -1377,8 +1377,10 @@ function awayInfo(){const t=today(),ks=Object.keys(S.days||{}).filter(k=>k<t&&S.
   const last=ks[ks.length-1],gap=Math.round((new Date(t+'T12:00:00')-new Date(last+'T12:00:00'))/864e5);return {last,gap}}
 /* ---------- TODAY COACH ---------- */
 if(!S.noNewSet){S.noNewSet=1;S.noNew=true}
+if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 const NONEW=()=>!!S.noNew;
-const noNewBanner=()=>NONEW()?`<div class="panel nonew">🔒 <b>New words are paused.</b> You're practising the words you already have until they're solid. (Ask Claude to switch new words back on.)</div>`:'';
+const newToday=()=>S.newCap&&S.newLesDay===dayNum();
+const noNewBanner=()=>!NONEW()&&S.newCap?`<div class="panel nonew">🌱 <b>New words are back on: 1 new lesson a day.</b> ${newToday()?'Today\'s new lesson is done ✓. The next one unlocks tomorrow.':'Today\'s new lesson is ready.'}</div>`:NONEW()?`<div class="panel nonew">🔒 <b>New words are paused.</b> You're practising the words you already have until they're solid. (Ask Claude to switch new words back on.)</div>`:'';
 function tdy(){const t=today();if(!S.td||S.td.day!==t){let d0=0,r0=0;try{d0=vocabStats().due;r0=rcReady().length}catch(e){}S.td={day:t,rc:0,rev:0,intro:0,les:0,mem:0,due0:d0,rc0:r0}}return S.td}
 function coachPlan(){const T=tdy(),due=vocabStats().due,rcN=rcReady().length,I=inS(),set=inSet(),solid=set.filter(w=>(I.st[w.id]||0)>=INGOAL).length,cur=curLesson(),steps=[];
   if(T.rc0||T.rc||rcN){const tg=Math.min(16,Math.max(8,T.rc0));steps.push({id:'c1',done:T.rc>=tg||(T.rc>0&&rcN===0),ic:'⚡',t:'Recall',d:rcN?`${rcN} words are ready to check before you forget them. Do ${Math.ceil(tg/8)} round${tg>8?'s':''} (${T.rc}/${tg}).`:'All caught up for now.',btn:'Recall'})}
@@ -1711,18 +1713,18 @@ function srs(){S.srs=S.srs||{};S.vnew=S.vnew||{};S.vper=S.vper||10;return S.srs}
 function vocabStats(){const sr=srs(),lv=[0,0,0],tot=[0,0,0];VOC.forEach(v=>{tot[v.lvl]++;const x=sr[v.id];if(x&&x.iv>=1)lv[v.lvl]++});
   const intro=Object.keys(sr).length,due=Object.values(sr).filter(x=>x.due<=dayNum()).length,mature=Object.values(sr).filter(x=>x.iv>=21).length;return {lv,tot,intro,due,mature}}
 function buildQueue(){const sr=srs(),t=dayNum();const due=Object.entries(sr).filter(([id,x])=>x.due<=t&&BY[id]).sort((a,b)=>a[1].due-b[1].due).map(([id])=>id);
-  const left=NONEW()?0:Math.max(0,S.vper-(S.vnew[t]||0));const fresh=[];for(const v of VOC){if(fresh.length>=left)break;if(!sr[v.id])fresh.push(v.id)}
+  const left=NONEW()||S.newCap?0:Math.max(0,S.vper-(S.vnew[t]||0));const fresh=[];for(const v of VOC){if(fresh.length>=left)break;if(!sr[v.id])fresh.push(v.id)}
   const q=[];let i=0,j=0;while(i<due.length||j<fresh.length){if(i<due.length)q.push(due[i++]);if(i<due.length)q.push(due[i++]);if(j<fresh.length)q.push(fresh[j++])}
   return {q,shown:false,done:0,again:0,newSeen:0,tries:{}}}
 function renderDaily(){
-  const st=vocabStats(),t=dayNum(),left=NONEW()?0:Math.max(0,S.vper-(S.vnew[t]||0));
+  const st=vocabStats(),t=dayNum(),left=NONEW()||S.newCap?0:Math.max(0,S.vper-(S.vnew[t]||0));
   if(VS&&VS.q.length)return renderVCard();
   const remaining=VOC.length-st.intro,days=Math.ceil(remaining/S.vper),fin=new Date(Date.now()+days*864e5);
   const mins=Math.round((S.vper*25+S.vper*4*8)/60);
   let h=noNewBanner()+`<div class="vstats">${[0,1,2].map(l=>`<div class="vlv"><div class="t"><b>${VLV[l]} <span style="font-family:var(--f-body)">${VLVEN[l]}</span></b><span>${st.lv[l].toLocaleString()} / ${st.tot[l].toLocaleString()}</span></div><div class="bar"><i style="width:${st.lv[l]/st.tot[l]*100}%"></i></div><div class="tip" style="margin-top:6px">${VTOPIK[l]}</div></div>`).join('')}</div>
   <div class="panel today"><div><p class="label">Today</p><div class="row" style="gap:28px"><div><div class="n">${st.due}</div><span class="tip">reviews due</span></div><div><div class="n" style="color:var(--ochre)">${left}</div><span class="tip">new words left today</span></div><div><div class="n" style="color:var(--fg)">${st.intro.toLocaleString()}</div><span class="tip">words started · ${st.mature.toLocaleString()} solid (21+ days)</span></div></div>
   <p class="tip" style="margin-top:12px">New words per day: <select id="vper" aria-label="New words per day" style="background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit">${[5,10,15,20,30,50].map(n=>`<option ${n===S.vper?'selected':''}>${n}</option>`).join('')}</select> → all ${VOC.length.toLocaleString()} words by about <b>${fin.toLocaleDateString(undefined,{month:'short',year:'numeric'})}</b> (~${mins} min/day once reviews build up)</p></div>
-  <div style="display:grid;gap:8px">${st.due+left>0?`<button class="btn" id="vgo">Start (${st.due+left}) ▶</button>`:`<span class="tip" style="text-align:center">All done for today ✓</span>${NONEW()?'':'<button class="btn ghost" id="vmore">+5 extra new words</button>'}`}${st.intro>=4?'<button class="btn red small" id="vrf">⚡ Rapid fire my words</button>':''}</div></div>
+  <div style="display:grid;gap:8px">${st.due+left>0?`<button class="btn" id="vgo">Start (${st.due+left}) ▶</button>`:`<span class="tip" style="text-align:center">All done for today ✓</span>${NONEW()||S.newCap?'':'<button class="btn ghost" id="vmore">+5 extra new words</button>'}`}${st.intro>=4?'<button class="btn red small" id="vrf">⚡ Rapid fire my words</button>':''}</div></div>
   <p class="note">Words come from the National Institute of Korean Language's learner dictionary (한국어기초사전, CC BY-SA), in order of level and how common they are. Pick a pace you can keep every day. Reviews grow with it, and a missed week hurts more than a slow pace.</p>`;
   return h;
 }
@@ -1861,7 +1863,7 @@ function buildPractice(){const sr=srs(),t=dayNum(),ids=Object.keys(sr).filter(id
 /* ---------- MEMORY MODE: a few words, again and again ---------- */
 const MEMN=3,MEMGOAL=5;
 function memS(){S.mem=S.mem||{set:[],st:{},done:[],taught:{}};return S.mem}
-function memFill(){const M=memS();if(NONEW())return;for(const k of LK){if(M.set.length>=MEMN)break;for(const w of lesWords(k)){if(M.set.length>=MEMN)break;if(!isSent(w)&&!M.set.includes(w.id)&&!M.done.includes(w.id))M.set.push(w.id)}}}
+function memFill(){const M=memS();if(NONEW())return;for(const k of LK){if(M.set.length>=MEMN)break;if(S.newCap&&!(pathS()[k]>0))continue;for(const w of lesWords(k)){if(M.set.length>=MEMN)break;if(!isSent(w)&&!M.set.includes(w.id)&&!M.done.includes(w.id))M.set.push(w.id)}}}
 function memNext(){const M=memS();memFill();if(!M.set.length){const done=M.done.map(id=>BY[id]).filter(Boolean);if(done.length){const w=rnd(done),pool=shuffle(done).slice(0,4).concat(w);return {...[exK2E,exE2K,exListen][Math.floor(Math.random()*3)](w,pool),rev:1}}}const last=LP&&LP.ex.length?LP.ex[LP.ex.length-1].id:null;
   const fresh=M.set.find(id=>!M.taught[id]);if(fresh){M.taught[fresh]=1;return {t:'teach',id:fresh}}
   const done=M.done.map(id=>BY[id]).filter(Boolean);
@@ -2091,7 +2093,7 @@ function ftFold(t){t=String(t||'').toLowerCase().normalize('NFD').replace(/[̀-�
   t=t.replace(/eo/g,'o').replace(/eu/g,'u').replace(/ae/g,'e').replace(/oe/g,'e').replace(/ui/g,'i').replace(/wo/g,'o').replace(/ch/g,'j').replace(/k/g,'g').replace(/t/g,'d').replace(/p/g,'b').replace(/l/g,'r').replace(/sh/g,'s').replace(/(.)\1+/g,'$1');return t}
 function ftDist(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let pr=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
 function ftOk(typed,w){const a=ftFold(typed);if(!a)return false;const alts=[w.rom,...String(w.rom||'').split(/[\/,;]/),w.glyph&&typeof romanize==='function'?romanize(w.glyph):''].filter(Boolean);
-  return alts.some(r=>{const b=ftFold(r);if(!b)return false;const tol=b.length<=3?1:b.length<=7?2:3;if(b.length<=3&&a[0]!==b[0])return false;return ftDist(a,b)<=tol})}
+  return alts.some(r=>{const b=ftFold(r);if(!b)return false;const tol=b.length<=3?1:b.length<=7?2:3;if(b.length<=3&&String(typed).replace(/[^a-z]/gi,'').length<=3&&a[0]!==b[0])return false;return ftDist(a,b)<=tol})}
 const FTFIX={'일':'one (the number, 일 이 삼)','년':'year'};
 function ftMean(w){return ftFold(w.meaning)===ftFold(w.rom)?(FTFIX[w.glyph]||''):w.meaning}
 function ftWords(){const seen=new Set();return myWords().filter(w=>{const m=ftMean(w);if(!m)return false;const k=w.glyph+'|'+m.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
@@ -2115,11 +2117,11 @@ function renderTest(){if(!FX){const n=myWords().length;const last=(S.tests||[]).
   <div class="lprog" style="margin:10px 0 18px"><i style="width:${FX.i/FX.ids.length*100}%"></i></div>
   <p class="label">Type it in Korean sounds</p><h2 style="font-size:clamp(26px,5vw,38px);margin:6px 0 16px">${esc(ftMean(w))}</h2>
   <input id="ftin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. sagwa" value="${esc(r?r.typed:'')}" ${r?'disabled':''} style="width:100%;max-width:420px;font:600 22px var(--f-body);text-align:center;padding:12px;border-radius:14px;background:var(--bg2);color:var(--fg);border:2px solid ${r?(r.ok?'var(--jade)':'var(--verm)'):'var(--line)'}">
-  ${r?`<div class="lfb ${r.ok?'good':'bad'}" style="margin-top:14px;text-align:left"><div><b>${r.ok?'✅ Correct':'❌ Not quite'}</b> <span class="ko" style="font-size:24px;margin-left:8px">${esc(w.glyph)}</span> <span class="sub">${esc(w.rom)}</span></div><button class="btn" id="ftnext">Next ↵</button></div>`:`<div style="margin-top:14px"><button class="btn" id="ftcheck" style="min-width:180px">Check ↵</button> <button class="btn ghost" id="ftskip">I don’t know</button></div>`}</section>`;
+  ${r?`<div class="lfb ${r.ok?'good':'bad'}" style="margin-top:14px;text-align:left"><div><b>${r.ok?'✅ Correct':'❌ Not quite'}</b> <span class="ko" style="font-size:24px;margin-left:8px">${esc(w.glyph)}</span> <span class="sub">${esc(w.rom)}</span></div><span class="row" style="gap:8px">${!r.ok&&r.typed?'<button class="btn ghost small" id="fttypo">Typo – count it</button>':''}<button class="btn" id="ftnext">Next ↵</button></span></div>`:`<div style="margin-top:14px"><button class="btn" id="ftcheck" style="min-width:180px">Check ↵</button> <button class="btn ghost" id="ftskip">I don’t know</button></div>`}</section>`;
   $('#ftquit').onclick=()=>{FX=null;location.hash='#home'};
   const check=skip=>{if(FX.res[FX.i])return;const typed=skip?'':$('#ftin').value.trim();if(!skip&&!typed)return;const ok=!skip&&ftOk(typed,w);FX.res[FX.i]={id:w.id,typed,ok};try{record(w,ok)}catch(e){}if(ok)playKo(w.glyph,undefined,true);save();renderTest()};
   const next=()=>{FX.i++;renderTest()};
-  if(r){$('#ftnext').onclick=next;$('#ftnext').focus()}else{const inp=$('#ftin');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(false)}};$('#ftcheck').onclick=()=>check(false);$('#ftskip').onclick=()=>check(true)}
+  if(r){$('#ftnext').onclick=next;$('#ftnext').focus();const ty=$('#fttypo');if(ty)ty.onclick=()=>{r.ok=true;r.typo=1;try{const st0=st(w.id);st0.w=Math.max(0,st0.w-1);st0.c++;S.correct++}catch(e){}save();renderTest()}}else{const inp=$('#ftin');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(false)}};$('#ftcheck').onclick=()=>check(false);$('#ftskip').onclick=()=>check(true)}
 }
 document.addEventListener('keydown',e=>{if(location.hash!=='#test'||!FX||!FX.res[FX.i]||e.key!=='Enter')return;if(FX.i>=FX.ids.length)return;e.preventDefault();e.stopPropagation();FX.i++;renderTest()},true);
 function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=solidCount(),G=gS(),nx=GPAT.find(p=>G[p.id].best<5);
@@ -2146,7 +2148,7 @@ function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=so
   {const m=$('#hqmore');if(m)m.onclick=e=>{e.preventDefault();S.navAll=true;save();W.view='path';LP=null;location.hash='#words'};const pth=$('#hqpath');if(pth)pth.onclick=()=>{W.view='path';LP=null}}
   $('#hstart').onclick=()=>startAuto();}
 let LP=null;
-function startPLes(k){if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
+function startPLes(k){if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
   LP={k,ex,i:0,combo:0,hearts:5,total:ex.length,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},words:new Set(ex.flatMap(e=>e.ids||[e.id])),t0:Date.now()};renderWords()}
 function lpSrs(id,ok){const sr=srs(),t=dayNum();let x=sr[id];
   if(!x){if(ok){sr[id]={iv:1,due:t+1,n:1}}return}
@@ -2166,7 +2168,7 @@ function lpFinish(){const p=pathS(),k=LP.k;let xp=10+(LP.wrong===0?5:0);
   if(String(k).startsWith('g:')){xp=8+(LP.wrong===0?5:0);S.gRounds=(S.gRounds||0)+1;tdy().gram=(tdy().gram||0)+1}
   else if(k==='a'){xp=5+(LP.wrong===0?5:0);S.rounds=(S.rounds||0)+1;const T=tdy();T.rounds=(T.rounds||0)+1;if(T.rounds===RGOAL){xp+=15;setTimeout(()=>{try{toast('🎉 Daily goal done! +15 XP');burst($('.lend'),80)}catch(e){}},300)}}
   else if(k==='r'){xp=5+(LP.wrong===0?5:0)}
-  else if(k!=='p'){tdy().les++;p[k]=Math.min(3,(p[k]||0)+1);lesWords(k).forEach(w=>{rcAdd(w.id);if(!(LP.bad&&LP.bad.has(w.id)))lpSrs(w.id,true);else{const sr=srs();if(!sr[w.id])sr[w.id]={iv:0,due:dayNum(),n:1}}});
+  else if(k!=='p'){tdy().les++;if(!(p[k]>0))S.newLesDay=dayNum();p[k]=Math.min(3,(p[k]||0)+1);lesWords(k).forEach(w=>{rcAdd(w.id);if(!(LP.bad&&LP.bad.has(w.id)))lpSrs(w.id,true);else{const sr=srs();if(!sr[w.id])sr[w.id]={iv:0,due:dayNum(),n:1}}});
     const U=UNITS[unitOf(k)];if(p[k]===1&&U&&U.keys.every(x=>p[x]>0))xp+=20}
   sfx('win');
   LP.xp=xp;S.xp+=xp;S.pathLessons=(S.pathLessons||0)+1;save();renderStats()}
