@@ -1476,6 +1476,7 @@ function awayInfo(){const t=today(),ks=Object.keys(S.days||{}).filter(k=>k<t&&S.
 /* ---------- TODAY COACH ---------- */
 if(!S.noNewSet){S.noNewSet=1;S.noNew=true}
 if(!S.introDone){S.introDone=1;setTimeout(()=>{try{const p=pathS(),sr=srs(),t=dayNum();['u0','u1'].forEach(k=>{if(!(p[k]>0))p[k]=1;lesWords(k).forEach(w=>{if(!sr[w.id])sr[w.id]={iv:7,due:t+3,n:3}})});save()}catch(e){}},0)}
+if(!S.noTypeSet){S.noTypeSet=1;S.noType=true}
 if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 const NONEW=()=>!!S.noNew;
@@ -1947,7 +1948,7 @@ function slowIntro(ws,q){const ex=[],[a,b,c,d,e]=ws,P=n=>ws.slice(0,n);
   if(d)ex.push({t:'teach',id:d.id},q(d,P(4)),q(c,P(4)));
   if(e)ex.push({t:'teach',id:e.id},q(e,P(5)),q(d,P(5)),q(a,P(5)));
   if(ws.length>=4)ex.push(exMatch(ws));shuffle(ws).slice(0,2).forEach(w=>ex.push(exE2K(w,ws)));return ex}
-function exType(it){return /[가-힣]/.test(it.glyph)?{t:'type',id:it.id}:exK2E(it)}
+function exType(it){if(S.noType)return /[가-힣]/.test(it.glyph)?exBuild(it):exK2E(it);return /[가-힣]/.test(it.glyph)?{t:'type',id:it.id}:exK2E(it)}
 function exMatch(ws){const g=new Set(),m=new Set(),ids=[];for(const w of ws){const sm=shortM(w.meaning);if(g.has(w.glyph)||m.has(sm))continue;g.add(w.glyph);m.add(sm);ids.push(w.id);if(ids.length>=5)break}if(ids.length<3)return exK2E(ws[0]);return {t:'match',ids,L:shuffle(ids),R:shuffle(ids)}}
 function buildLesson(k){if(typeof k==='string'&&k[0]==='u')return buildTalk(k);const ws=lesWords(k),c=pathS()[k]||0,ex=[],sh=shuffle;
   const st=typeof k==='string';
@@ -2130,6 +2131,7 @@ function gEx(pid,stage){const P=GPAT.find(p=>p.id===pid),s=P.make(),it=gItem(s,p
   const kinds=s.part?['gpart','gorder','gwrite']:['gorder','gorder','gwrite'];const k=kinds[Math.min(stage,2)];
   if(k==='gpart')return {t:'gpart',id:it.id,pid};
   if(k==='gorder')return {t:'order',id:it.id,pid,tiles:gTiles(s),n:s.ko.split(' ').length};
+  if(S.noType)return Math.random()<.5&&s.part?{t:'gpart',id:it.id,pid}:{t:'order',id:it.id,pid,tiles:gTiles(s),n:s.ko.split(' ').length};
   return {t:'gwrite',id:it.id,pid}}
 function gMatch(pids,n){n=n||4;const ko=new Set(),en=new Set(),ids=[];const pool=[];pids.forEach(pid=>{const P=GPAT.find(p=>p.id===pid);for(let k=0;k<12;k++)pool.push([P.make(),pid])});
   for(const [x,pid] of shuffle(pool)){const m=shortM(x.en);if(ko.has(x.ko)||en.has(m))continue;ko.add(x.ko);en.add(m);ids.push(gItem(x,pid).id);if(ids.length>=n)break}
