@@ -1948,7 +1948,7 @@ function slowIntro(ws,q){const ex=[],[a,b,c,d,e]=ws,P=n=>ws.slice(0,n);
   if(d)ex.push({t:'teach',id:d.id},q(d,P(4)),q(c,P(4)));
   if(e)ex.push({t:'teach',id:e.id},q(e,P(5)),q(d,P(5)),q(a,P(5)));
   if(ws.length>=4)ex.push(exMatch(ws));shuffle(ws).slice(0,2).forEach(w=>ex.push(exE2K(w,ws)));return ex}
-function exType(it){if(S.noType)return /[가-힣]/.test(it.glyph)?exBuild(it):exK2E(it);return /[가-힣]/.test(it.glyph)?{t:'type',id:it.id}:exK2E(it)}
+function exType(it){return /[가-힣]/.test(it.glyph)?{t:'type',id:it.id}:exK2E(it)}
 function exMatch(ws){const g=new Set(),m=new Set(),ids=[];for(const w of ws){const sm=shortM(w.meaning);if(g.has(w.glyph)||m.has(sm))continue;g.add(w.glyph);m.add(sm);ids.push(w.id);if(ids.length>=5)break}if(ids.length<3)return exK2E(ws[0]);return {t:'match',ids,L:shuffle(ids),R:shuffle(ids)}}
 function buildLesson(k){if(typeof k==='string'&&k[0]==='u')return buildTalk(k);const ws=lesWords(k),c=pathS()[k]||0,ex=[],sh=shuffle;
   const st=typeof k==='string';
