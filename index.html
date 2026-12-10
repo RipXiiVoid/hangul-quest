@@ -1013,7 +1013,9 @@ if(!S.secsFix){S.secs=Math.max(S.secs||0,4*3600);S.secsFix=1;try{localStorage.se
 function applyLook(){const r=document.documentElement;S.look=S.look||{theme:'seoul',size:1,calm:false};if(!S.look.seoul1){S.look.seoul1=1;if(['dark','warm'].includes(S.look.theme))S.look.theme='seoul'}if(S.look.theme==='dark')delete r.dataset.hq;else r.dataset.hq=S.look.theme;r.style.zoom=S.look.size||1;r.classList.toggle('calm',!!S.look.calm)}
 applyLook();
 let lastAct=Date.now();['pointerdown','keydown','pointermove','wheel','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{capture:true,passive:true}));
-setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastAct<180000){S.secs=(S.secs||0)+5;S.dsecs=S.dsecs||{};const tk=today();S.dsecs[tk]=(S.dsecs[tk]||0)+5;if(S.secs%30===0)save()}},5000);
+let tkLast=Date.now(),tkN=0;document.addEventListener('visibilitychange',()=>{tkLast=Date.now()});
+setInterval(()=>{const now=Date.now(),dt=Math.min(70,Math.round((now-tkLast)/1000));tkLast=now;const listening=typeof LS!=='undefined'&&LS&&LS.on;const active=document.visibilityState==='visible'&&now-lastAct<300000;if(dt>0&&(listening||active)){S.secs=(S.secs||0)+dt;S.dsecs=S.dsecs||{};const tk=today();S.dsecs[tk]=(S.dsecs[tk]||0)+dt;if(++tkN%6===0)save()}},5000);
+if(!S.add1210){S.add1210=1;if((()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()==='2026-12-10'){S.dadd=S.dadd||{};S.dadd['2026-12-10']=(S.dadd['2026-12-10']||0)+20;S.extraH=Math.round(((S.extraH||0)+20/60)*1000)/1000;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
 function save(){S.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{syncSoon()}catch(e){}}
 S.custom=S.custom||[];S.star=S.star||{};
 S.custom.forEach(c=>{if(!BY[c.id])add({id:c.id,stage:'custom',glyph:c.k,rom:c.r,q:c.r,meaning:c.m,hint:`${c.k} is read "${c.r}" and means "${c.m}".`})});
@@ -2230,7 +2232,7 @@ const HRB=[
 const HRMIN=HRB.reduce((a,b)=>a+b.min,0);
 function hrInfo(){const H=hrS();if(!H.on||hrDone())return '';const c=hrCur(),left=hrLeft(c);return `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="hrnext">⏱ My hour: ${esc(HRB[c].ic+' '+HRB[c].t)} (${left} min left) ↵</button></div>`}
 function hrS(){const t=today();if(!S.hr||S.hr.d!==t||S.hr.v!==2)S.hr={d:t,v:2,sk:0,on:0};return S.hr}
-const hrNow=()=>(S.dsecs||{})[today()]||0;
+const hrNow=()=>((S.dsecs||{})[today()]||0)+((S.dadd||{})[today()]||0)*60;
 function hrTotal(){return Math.min(HRMIN*60,hrNow()+(hrS().sk||0))}
 function hrCur(){const t=hrTotal();let c=0;for(let i=0;i<HRB.length;i++){c+=HRB[i].min*60;if(t<c)return i}return HRB.length}
 function hrUsed(i){let st=0;for(let k=0;k<i;k++)st+=HRB[k].min*60;return Math.max(0,Math.min(HRB[i].min*60,hrTotal()-st))}
