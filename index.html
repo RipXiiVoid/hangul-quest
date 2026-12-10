@@ -820,6 +820,7 @@ body[data-v=home] .hlisten small{display:none}
 }
 @media (max-width:700px){body:has(#lquit) #snav{display:none!important}}
 
+.hqhour{padding:16px 18px;border-left:4px solid var(--jade,#4fae97)!important}.hqhour .hrtop b{display:block;font-size:19px;margin:2px 0}.hqhour .hrtop span{font-size:13px;color:var(--hq-mute)}.hrblocks{display:flex;gap:6px}.hrb{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:10px;background:rgba(255,255,255,.05);font-size:16px}.hrb i{font-style:normal;font-size:11px;color:var(--hq-mute)}.hrb.ok{background:rgba(79,174,151,.25)}.hrb.cur{outline:2px solid #e8c27a}
 .hqtest{display:flex;align-items:center;gap:14px;padding:14px 18px;text-decoration:none;color:var(--hq-text)!important;border-left:4px solid #e8c27a!important}
 .hqtest>span{font-size:26px}.hqtest div{flex:1;min-width:0}.hqtest b{display:block;font-size:17px}.hqtest i{font-style:normal;font-size:13px;color:var(--hq-mute)}.hqtest em{font-style:normal;font-weight:700;color:#e8c27a;white-space:nowrap}
 .ftmiss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;text-align:left;margin-top:8px}
@@ -2192,7 +2193,7 @@ function renderTest(){if(!FX){const n=myWords().length;const last=(S.tests||[]).
 }
 document.addEventListener('keydown',e=>{if(location.hash!=='#htest'||!HX||!HX.res[HX.i]||e.key!=='Enter')return;if(HX.i>=HX.ids.length)return;e.preventDefault();e.stopPropagation();HX.i++;renderHTest()},true);
 document.addEventListener('keydown',e=>{if(location.hash!=='#test'||!FX||!FX.res[FX.i]||e.key!=='Enter')return;if(FX.i>=FX.ids.length)return;e.preventDefault();e.stopPropagation();FX.i++;renderTest()},true);
-function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=solidCount(),G=gS(),nx=GPAT.find(p=>G[p.id].best<5);
+function renderHome(){try{hrAdvance()}catch(e){}const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=solidCount(),G=gS(),nx=GPAT.find(p=>G[p.id].best<5);
   const pct=tw?Math.round(sw/tw*100):0,R=34,C=2*Math.PI*R,pm=GPAT.filter(p=>G[p.id].best>=5).length,isd=inSet().filter(w=>(inS().st[w.id]||0)>=INGOAL).length;
   main.innerHTML=`<section class="home hqhome">
   <div class="hqhero">${hqScene()}<div class="hqbrand"><div class="hqhan">한</div><h2>Hangul Quest</h2><p>한글 → 서울대 의대</p><div class="hqchips"><span>🔥 <b>${st}</b> day${st===1?'':'s'}</span><span><b>${(S.xp||0).toLocaleString('en-GB')}</b> XP</span></div></div>
@@ -2203,6 +2204,7 @@ function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=so
    <div class="hqring" title="${sw} of ${tw} words remembered for 3+ days"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${R}" class="trk"/><circle cx="40" cy="40" r="${R}" class="val" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${pct}%</b><span>remembered</span></div></div>
    <button class="hqgo" id="hstart">${hqIc('play')}<span>${n?'Continue':'Start'} learning</span><small>3 min</small></button>
   </div>
+  ${hrCard()}
   <div class="hqtiles">
    <a href="#words" class="hqcard hqt" id="hqpath">${hqIc('path')}<b>Path</b><span>Lessons and sentences</span></a>
    <a href="#listen" class="hqcard hqt">${hqIc('listen')}<b>Listen</b><span>Hands-free, on the bus</span></a>
@@ -2215,7 +2217,34 @@ function renderHome(){const st=streak(),n=roundsToday(),done=n>=RGOAL,[sw,tw]=so
    <div class="hgoal">${[...Array(RGOAL).keys()].map(i=>`<span class="${i<n?'on':''}">${i<n?'✓':''}</span>`).join('')}</div></div>
   </section>`;
   {const m=$('#hqmore');if(m)m.onclick=e=>{e.preventDefault();S.navAll=true;save();W.view='path';LP=null;location.hash='#words'};const pth=$('#hqpath');if(pth)pth.onclick=()=>{W.view='path';LP=null}}
-  $('#hstart').onclick=()=>startAuto();}
+  $('#hstart').onclick=()=>startAuto();{const g=$('#hrgo');if(g)g.onclick=hrGo;const k=$('#hrskip');if(k)k.onclick=hrSkip}}
+/* ---------- Daily Hour: a resumable ~60-minute guided session ---------- */
+const HRB=[
+ {ic:'⚡',t:'Warm-up: recall & reviews',min:10,k:()=>rcReady().length?'r':'a'},
+ {ic:'✍️',t:'Build sentences',min:12,k:()=>'g:'+nextPat()},
+ {ic:'▶',t:'New lesson',min:8,k:()=>(!NONEW()&&!newToday()&&!needGram())?curLesson():'p'},
+ {ic:'🗣',t:'Intro drill',min:8,k:()=>'i'},
+ {ic:'🔀',t:'Mixed sentences',min:10,k:()=>'g:mix'},
+ {ic:'🧠',t:'Memory: my words',min:7,k:()=>'m'},
+ {ic:'⚡',t:'Final review',min:5,k:()=>'a'}];
+const HRMIN=HRB.reduce((a,b)=>a+b.min,0);
+function hrInfo(){const H=hrS();if(!H.on||hrDone())return '';hrAdvance();if(hrDone())return '<p class="tip" style="margin-top:12px">⏱ <b>Hour complete!</b> 🎉</p>';const c=H.b,left=Math.max(1,Math.ceil((HRB[c].min*60-hrUsed(c))/60));return `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="hrnext">⏱ My hour: ${esc(HRB[c].ic+' '+HRB[c].t)} (${left} min left) ↵</button></div>`}
+function hrS(){const t=today();if(!S.hr||S.hr.d!==t)S.hr={d:t,b:-1,s0:0,bs:[]};return S.hr}
+const hrNow=()=>(S.dsecs||{})[today()]||0;
+function hrUsed(i){const H=hrS();const v=H.bs[i]||0;return i===H.b?v+Math.max(0,hrNow()-H.s0):v}
+function hrTotal(){return HRB.reduce((a,_,i)=>a+hrUsed(i),0)}
+function hrDone(){const H=hrS();return H.b>=HRB.length}
+function hrAdvance(){const H=hrS();if(H.b<0||H.b>=HRB.length)return;if(hrUsed(H.b)>=HRB[H.b].min*60){H.bs[H.b]=hrUsed(H.b);H.b++;H.s0=hrNow();save()}}
+function hrGo(){const H=hrS();if(H.b<0){H.b=0;H.s0=hrNow();H.on=1}else if(H.b<HRB.length){H.bs[H.b]=hrUsed(H.b);H.s0=hrNow()}H.on=1;save();if(hrDone())return;
+  let k=HRB[H.b].k();W.view='path';if(location.hash!=='#words')location.hash='words';
+  setTimeout(()=>{LP=null;startPLes(k);if(!LP&&k!=='a'){LP=null;startPLes('p')}if(!LP){LP=null;startPLes('a')}},0)}
+function hrSkip(){const H=hrS();if(H.b<0){H.b=0}H.bs[H.b]=Math.max(hrUsed(H.b),HRB[H.b].min*60);H.b++;H.s0=hrNow();save();renderHome()}
+function hrCard(){const H=hrS(),tot=Math.min(HRMIN*60,hrTotal()),m=Math.floor(tot/60),done=hrDone(),cur=H.b<0?0:H.b;
+  const left=done?0:Math.max(1,Math.ceil((HRB[cur].min*60-hrUsed(cur))/60));
+  return `<div class="hqcard hqhour"><div class="hrtop"><div><p class="hqk">⏱ Today’s hour</p><b>${done?'Hour complete! 🎉':`${m} / ${HRMIN} min`}</b><span>${done?'Brilliant. Anything extra is a bonus.':H.b<0?'7 short blocks. Leave any time, it remembers where you were.':`Block ${cur+1} of ${HRB.length}: ${esc(HRB[cur].t)}, about ${left} min left`}</span></div></div>
+  <div class="lprog" style="margin:10px 0"><i style="width:${tot/(HRMIN*60)*100}%"></i></div>
+  <div class="hrblocks">${HRB.map((b,i)=>{const st=done||i<cur?'ok':i===cur&&H.b>=0?'cur':'';return `<span class="hrb ${st}" title="${esc(b.t)} (${b.min} min)">${st==='ok'?'✓':b.ic}<i>${b.min}m</i></span>`}).join('')}</div>
+  ${done?'':`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="hrgo" style="flex:1">${H.b<0?'▶ Start my hour':'▶ Continue: '+esc(HRB[cur].t)}</button>${H.b>=0?'<button class="btn ghost small" id="hrskip" title="Skip this block">Skip ⏭</button>':''}</div>`}</div>`}
 let LP=null;
 function startPLes(k){if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(!NONEW()&&needGram()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✍️ Build sentences first: one round, then your new lesson unlocks.');startPLes('g:'+nextPat());return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
   LP={k,ex,i:0,combo:0,hearts:5,total:ex.length,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},words:new Set(ex.flatMap(e=>e.ids||[e.id])),t0:Date.now()};renderWords()}
@@ -2265,7 +2294,7 @@ function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(1
     return h+`<div class="panel lend vcard"><div style="font-size:64px">${LP.wrong===0?'🏆':'🎉'}</div><h2>${String(LP.k).startsWith('g:')?(LP.wrong===0?'✍️ Perfect sentences!':'✍️ Sentences done!'):LP.k==='a'?(LP.wrong===0?'🔥 Perfect round!':'✅ Round done!'):LP.k==='r'?'⚡ Recall done!':LP.k==='p'?'Practice done!':'Lesson complete!'}</h2>
     <div class="kpis" style="max-width:520px;margin:16px auto"><div class="kpi"><b>+${LP.xp}</b><span>XP</span></div><div class="kpi"><b>${acc}%</b><span>accuracy</span></div><div class="kpi"><b>${mins}m</b><span>time</span></div></div>
     ${String(LP.k).startsWith('g:')?`<p class="tip">${GPAT.filter(p=>gS()[p.id].best>=5).length}/${GPAT.length} patterns mastered (5 in a row). You can now make sentences like <b class="ko">${esc(GPAT[0].make().ko)}</b> by yourself.</p>`:LP.k==='a'?`<div class="hgoal" style="margin:8px auto">${[...Array(RGOAL).keys()].map(i=>`<span class="${i<roundsToday()?'on':''}">${i<roundsToday()?'✓':''}</span>`).join('')}</div><p class="tip">${roundsToday()>=RGOAL?'Daily goal done! 🎉':`${RGOAL-roundsToday()} more round${RGOAL-roundsToday()>1?'s':''} for today’s goal.`}</p><p class="tip">🧠 <b>${solidCount()[0]}/${solidCount()[1]}</b> words remembered for 3+ days. Every round pushes this up.</p><div class="lprog" style="max-width:420px;margin:6px auto 0"><i style="width:${solidCount()[1]?solidCount()[0]/solidCount()[1]*100:0}%"></i></div>`:LP.k==='r'?`<p class="tip">${(()=>{const n=rcReady().length,nx=rcNextIn();return n?`${n} more words are ready now.`:nx<Infinity?`Next recall round in ${fmtIn(nx)}. Each word comes back after 10 minutes, 1 hour and 4 hours, then in Daily reviews.`:'All caught up!'})()}</p>`:LP.k!=='p'?`<p class="tip">This lesson is now ${'★'.repeat(pathS()[LP.k])}${pathS()[LP.k]===3?' 👑':''}. These words will come back in Daily reviews tomorrow.</p>`:'<p class="tip">Words you missed are back in today\'s reviews.</p>'}
-    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="lnext">${String(LP.k).startsWith('g:')?'✍️ One more round':LP.k==='a'?'▶ One more round (3 min)':LP.k==='r'?(rcReady().length?'Next recall round':'Back to path'):LP.k==='p'?'Practise again':'Next lesson'} ↵</button><button class="btn ghost" id="lback">${LP.k==='a'?'🏠 Home':'Back to path'}</button></div></div></div>`}
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="lnext">${String(LP.k).startsWith('g:')?'✍️ One more round':LP.k==='a'?'▶ One more round (3 min)':LP.k==='r'?(rcReady().length?'Next recall round':'Back to path'):LP.k==='p'?'Practise again':'Next lesson'} ↵</button><button class="btn ghost" id="lback">${LP.k==='a'?'🏠 Home':'Back to path'}</button></div>${hrInfo()}</div></div>`}
   const it=e.id?BY[e.id]:null,fb=LP.ok!==null;
   h+=`<div class="panel lq vcard">`;
   if(e.t==='teach'&&isSent(it)){h+=`<p class="label"><span style="color:var(--ochre)">NEW SENTENCE</span></p><div class="lemo">${it.emo}</div><div class="sentbig">${esc(it.glyph)}</div><div class="rm">${esc(it.rom)}</div><div class="mn">${esc(it.meaning)}</div>
@@ -2321,7 +2350,7 @@ function bindPath(){
   main.querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>{const v=b.dataset.les;startPLes(/^\d+$/.test(v)?+v:v)});
   on('#pgo',()=>startPLes(curLesson()));on('#pmem',()=>startMem());on('#pintro',()=>startIntro());on('#pplay',()=>startPLes('a'));on('#prc',()=>startPLes('r'));on('#pgoal',null);const pg=$('#pgoal');if(pg)pg.onchange=()=>{S.goal=+pg.value;save();renderStats()};on('#pprac',()=>startPLes('p'));on('#pearly',()=>{PW.early=true;renderWords()});
   on('#lquit',()=>{LP=null;renderWords()});on('#lback',()=>{const wasA=LP&&LP.k==='a';LP=null;if(wasA){location.hash='home';render()}else renderWords()});
-  on('#lretry',()=>startPLes(LP.k));on('#lsnd',()=>{S.sfxOff=!S.sfxOff;save();renderWords()});on('#lauto',()=>{S.autoOff=!S.autoOff;save();renderWords()});on('#lnext',()=>{if(LP.k==='a'||String(LP.k).startsWith('g:')){startPLes(LP.k);return}if(LP.k==='r'){if(rcReady().length)startPLes('r');else{LP=null;renderWords()}}else startPLes(LP.k==='p'?'p':curLesson())});
+  on('#hrnext',()=>hrGo());  on('#lretry',()=>startPLes(LP.k));on('#lsnd',()=>{S.sfxOff=!S.sfxOff;save();renderWords()});on('#lauto',()=>{S.autoOff=!S.autoOff;save();renderWords()});on('#lnext',()=>{if(LP.k==='a'||String(LP.k).startsWith('g:')){startPLes(LP.k);return}if(LP.k==='r'){if(rcReady().length)startPLes('r');else{LP=null;renderWords()}}else startPLes(LP.k==='p'?'p':curLesson())});
   if(!LP||LP.over)return;const e=LP.ex[LP.i];
   on('#lcont',()=>lpNext());on('#lidk',()=>{if(LP.ok!==null)return;LP.pickId=null;lpAnswer(false,'',true)});
   main.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>{if(LP.ok!==null)return;LP.pickId=b.dataset.lo;lpAnswer(b.dataset.lo===e.id)});
@@ -2349,7 +2378,7 @@ function pathKey(e){if(!(location.hash==='#words'&&W.view==='path'&&LP))return f
     const j=KB2[e.key]||KB2[e.key.toLowerCase()];if(j&&e.key.length===1){e.preventDefault();gKey(KB2[e.key]||KB2[e.key.toLowerCase()]);return true}}
    if(ex&&ex.t==='gpart'&&LP.ok===null&&(e.key==='1'||e.key==='2')){const b=main.querySelectorAll('[data-gpo]')[+e.key-1];if(b)b.click();return true}}
   if(e.target.tagName==='INPUT')return false;
-  if(LP.over){if(e.key==='Enter'){e.preventDefault();LP.over==='hearts'?startPLes(LP.k):(LP.k==='a'||String(LP.k).startsWith('g:'))?startPLes(LP.k):(LP.k==='r'?(rcReady().length?startPLes('r'):(LP=null,renderWords())):startPLes(LP.k==='p'?'p':curLesson()))}return true}
+  if(LP.over){if(e.key==='Enter'){e.preventDefault();if(LP.over==='done'&&$('#hrnext')){hrGo();return true}LP.over==='hearts'?startPLes(LP.k):(LP.k==='a'||String(LP.k).startsWith('g:'))?startPLes(LP.k):(LP.k==='r'?(rcReady().length?startPLes('r'):(LP=null,renderWords())):startPLes(LP.k==='p'?'p':curLesson()))}return true}
   const ex=LP.ex[LP.i];
   if(ex.t==='say'&&LP.ok===null){if(e.key==='Enter'&&!LP.sayRev){e.preventDefault();$('#lsrev')&&$('#lsrev').click();return true}if(LP.sayRev&&(e.key==='1'||e.key==='2')){lpAnswer(e.key==='2');return true}}
   if(e.key==='Enter'&&(LP.ok!==null||ex.t==='teach'||ex.t==='gteach')){e.preventDefault();lpNext();return true}
