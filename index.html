@@ -1380,6 +1380,7 @@ function awayInfo(){const t=today(),ks=Object.keys(S.days||{}).filter(k=>k<t&&S.
   const last=ks[ks.length-1],gap=Math.round((new Date(t+'T12:00:00')-new Date(last+'T12:00:00'))/864e5);return {last,gap}}
 /* ---------- TODAY COACH ---------- */
 if(!S.noNewSet){S.noNewSet=1;S.noNew=true}
+if(!S.introDone){S.introDone=1;setTimeout(()=>{try{const p=pathS(),sr=srs(),t=dayNum();['u0','u1'].forEach(k=>{if(!(p[k]>0))p[k]=1;lesWords(k).forEach(w=>{if(!sr[w.id])sr[w.id]={iv:7,due:t+3,n:3}})});save()}catch(e){}},0)}
 if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 const NONEW=()=>!!S.noNew;
@@ -1391,7 +1392,7 @@ function tdy(){const t=today();if(!S.td||S.td.day!==t){let d0=0,r0=0;try{d0=voca
 function coachPlan(){const T=tdy(),due=vocabStats().due,rcN=rcReady().length,I=inS(),set=inSet(),solid=set.filter(w=>(I.st[w.id]||0)>=INGOAL).length,cur=curLesson(),steps=[];
   if(T.rc0||T.rc||rcN){const tg=Math.min(16,Math.max(8,T.rc0));steps.push({id:'c1',done:T.rc>=tg||(T.rc>0&&rcN===0),ic:'⚡',t:'Recall',d:rcN?`${rcN} words are ready to check before you forget them. Do ${Math.ceil(tg/8)} round${tg>8?'s':''} (${T.rc}/${tg}).`:'All caught up for now.',btn:'Recall'})}
   if(T.due0||T.rev){const tg=Math.min(30,T.due0||30);steps.push({id:'c2',done:T.rev>=tg||due===0,ic:'📅',t:'Daily reviews',d:`${due} due. Do at least ${tg} today (${Math.min(T.rev,tg)}/${tg}).`,btn:'Reviews'})}
-  if(solid<set.length){const tw=set.filter(w=>I.taught[w.id]).sort((a,b)=>(I.st[a.id]||0)-(I.st[b.id]||0))[0];
+  if(!S.introDone&&solid<set.length){const tw=set.filter(w=>I.taught[w.id]).sort((a,b)=>(I.st[a.id]||0)-(I.st[b.id]||0))[0];
     steps.push({id:'c3',done:T.intro>=20,ic:'🙋',t:'Intro drill',d:`${solid}/${set.length} sentences solid.${tw?` Focus: <b class="ko">${esc(tw.glyph)}</b>`:''} (${Math.min(T.intro,20)}/20 answers)`,btn:'Drill'})}
   {const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);steps.push({id:'c6',done:(T.gram||0)>=1,ic:'✍️',t:'Make sentences',d:nx?`Pattern: ${esc(nx.name)} (best ${G[nx.id].best}/5 in a row)`:`All ${GPAT.length} patterns mastered. Mixed practice keeps them sharp.`,btn:'Sentences'})}
   if(NONEW())steps.push({id:'c5',done:(T.prac||0)>=1,ic:'💪',t:'Practise my words',d:'One round with your weakest words (new words are paused).',btn:'Practise'});
@@ -2223,12 +2224,11 @@ function renderHome(){try{hrAdvance()}catch(e){}const st=streak(),n=roundsToday(
 /* ---------- Daily Hour: a resumable ~60-minute guided session ---------- */
 const HRB=[
  {ic:'⚡',t:'Warm-up: recall & reviews',min:10,k:()=>rcReady().length?'r':'a'},
- {ic:'✍️',t:'Build sentences',min:12,k:()=>'g:'+nextPat()},
+ {ic:'✍️',t:'Build sentences',min:15,k:()=>'g:'+nextPat()},
  {ic:'▶',t:'New lesson',min:8,k:()=>(!NONEW()&&!newToday()&&!needGram())?curLesson():'p'},
- {ic:'🗣',t:'Intro drill',min:8,k:()=>'i'},
- {ic:'🔀',t:'Mixed sentences',min:10,k:()=>'g:mix'},
- {ic:'🧠',t:'Memory: my words',min:7,k:()=>'m'},
- {ic:'⚡',t:'Final review',min:5,k:()=>'a'}];
+ {ic:'🔀',t:'Mixed sentences',min:12,k:()=>'g:mix'},
+ {ic:'🧠',t:'Memory: my words',min:8,k:()=>'m'},
+ {ic:'⚡',t:'Final review',min:7,k:()=>'a'}];
 const HRMIN=HRB.reduce((a,b)=>a+b.min,0);
 function hrInfo(){const H=hrS();if(!H.on||hrDone())return '';const c=hrCur(),left=hrLeft(c);return `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="hrnext">⏱ My hour: ${esc(HRB[c].ic+' '+HRB[c].t)} (${left} min left) ↵</button></div>`}
 function hrS(){const t=today();if(!S.hr||S.hr.d!==t||S.hr.v!==2)S.hr={d:t,v:2,sk:0,on:0};return S.hr}
@@ -2244,7 +2244,7 @@ function hrGo(){const H=hrS();H.on=1;save();if(hrDone())return;
   setTimeout(()=>{LP=null;startPLes(k);if(!LP&&k!=='a'){LP=null;startPLes('p')}if(!LP){LP=null;startPLes('a')}},0)}
 function hrSkip(){const H=hrS(),c=hrCur();if(c<HRB.length){H.sk=(H.sk||0)+(HRB[c].min*60-hrUsed(c))}save();renderHome()}
 function hrCard(){const H=hrS(),tot=hrTotal(),m=Math.floor(tot/60),done=hrDone(),cur=done?HRB.length:hrCur(),started=H.on||tot>0;
-  return `<div class="hqcard hqhour"><div class="hrtop"><div><p class="hqk">⏱ Today’s hour</p><b>${done?'Hour complete! 🎉':`${m} / ${HRMIN} min`}</b><span>${done?'Brilliant. Anything extra is a bonus.':!started?'7 short blocks. Leave any time, it remembers where you were.':`${tot>0&&!H.on?'Today’s study already counts. ':''}Block ${cur+1} of ${HRB.length}: ${esc(HRB[cur].t)}, about ${hrLeft(cur)} min left`}</span></div></div>
+  return `<div class="hqcard hqhour"><div class="hrtop"><div><p class="hqk">⏱ Today’s hour</p><b>${done?'Hour complete! 🎉':`${m} / ${HRMIN} min`}</b><span>${done?'Brilliant. Anything extra is a bonus.':!started?'6 short blocks. Leave any time, it remembers where you were.':`${tot>0&&!H.on?'Today’s study already counts. ':''}Block ${cur+1} of ${HRB.length}: ${esc(HRB[cur].t)}, about ${hrLeft(cur)} min left`}</span></div></div>
   <div class="lprog" style="margin:10px 0"><i style="width:${tot/(HRMIN*60)*100}%"></i></div>
   <div class="hrblocks">${HRB.map((b,i)=>{const st=i<cur?'ok':i===cur&&started?'cur':'';return `<span class="hrb ${st}" title="${esc(b.t)} (${b.min} min)">${st==='ok'?'✓':b.ic}<i>${b.min}m</i></span>`}).join('')}</div>
   ${done?'':`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="hrgo" style="flex:1">${!started?'▶ Start my hour':'▶ Continue: '+esc(HRB[cur].t)}</button>${started?'<button class="btn ghost small" id="hrskip" title="Skip this block">Skip ⏭</button>':''}</div>`}</div>`}
