@@ -1432,16 +1432,20 @@ function roadPhases(){
   const P=[
    {key:'p1',when:y<8?`Now · Years ${y}–8`:y===8?'Now · Year 8':'Year 8',to:new Date(a+(8-y)+1,6,31),title:'Read Hangul',korean:'Hangul + first 100 words',topik:0,
     items:[['hangul','Finish the Hangul Journey on this app','Get your overall Hangul score to 80%, or pass the 🔤 Hangul test (27/30+)',()=>overall()>=80||hangulProven()],
-     ['streak30','Practise 30 days in a row','Little and often beats cramming',()=>longestStreak()>=30],
-     ['medw','Learn the 의대 words 🩺','병원, 의사, 환자, 심장 and more',()=>medLesson&&lessonPct(medLesson)>=70],
-     ['starter','Finish the 4 starter units','Words tab → Path: hello, food, family, body and hospital',()=>{const p=S.path||{};return ['s0','s1','s2','s3','s4','s5','s6','s7'].every(k=>p[k]>0)}]]},
+     ['w100','Know 100 words','Words from your lessons and sentence rounds. You have '+knownCount()+' so far',()=>knownCount()>=100],
+     ['pat3','Master your first 3 sentence patterns','I am… · Please give me… · I have… / I don’t have…',()=>['p1','p2','p3'].every(k=>gDone(gS()[k]))],
+     ['big90','Score 90% or more on the 🏁 Big test','Everything so far: Hangul, words, listening, patterns, phrases',()=>(S.btests||[]).some(t=>t.score/t.n>=.9)],
+     ['medw','Learn body parts and doctor phrases 🩺','머리가 아파요, 열이 있어요, 약 주세요… Do the Body & doctor drill until all 22 are solid',()=>bdSolid()],
+     ['read3','Read and translate 3 paragraphs','📖 Read tab: get every line right in 3 different paragraphs',()=>Object.keys(S.rt||{}).filter(i=>RTP[i]&&S.rt[i].best>=RTP[i].s.length).length>=3],
+     ['streak30','Practise 30 days in a row','Little and often beats cramming',()=>longestStreak()>=30]]},
    {key:'p1b',when:y===9?'Now · Year 9':'Year 9',to:new Date(a+(9-y)+1,6,31),title:'Start speaking',korean:'Basic speaking',topik:1,
-    items:[['intro','Introduce yourself in Korean','안녕하세요, 저는 … 입니다: your name, age, school and that you want to be a doctor'],
+    items:[['intro','Introduce yourself in Korean','안녕하세요, 저는 비얀이에요: your name, age, where you’re from and that you want to be a doctor',()=>['tk0','tk3','tk4','tk6','tk10'].every(k=>(S.srs||{})[k])],
+     ['pat12','Master all 12 sentence patterns','Sentences tab: 8 in a row and 30 sentences for each pattern',()=>GPAT.every(p=>gDone(gS()[p.id]))],
      ['polite','Learn polite speech: -아요/-어요 endings','The everyday polite style you use with teachers and adults'],
-     ['particles','Learn the core particles: 은/는, 이/가, 을/를','These mark who does what. Every sentence uses them'],
+     ['particles','Learn the core particles: 이/가 and 을/를','Patterns 3, 4 and 6 drill these. 은/는 comes after',()=>['p3','p4','p6'].every(k=>gDone(gS()[k]))],
      ['numbers','Learn both number systems','하나, 둘, 셋 for counting and ages, and 일, 이, 삼 for dates, money and phone numbers'],
      ['shadow','Shadow Korean audio for 10 minutes a day','Play a short clip, pause, and copy it out loud, matching the speed and tone'],
-     ['words300','Know 300 words','Everyday words, plus body parts for medicine'],
+     ['words300','Know 300 words','Everyday words, plus body parts for medicine. You have '+knownCount()+' so far',()=>knownCount()>=300],
      ['talk5','Hold a 5-minute conversation in Korean','Greetings, about you, your hobbies, and your dream of 의대']]},
    {key:'p2',when:'Year 10',to:new Date(gcseYear-1,6,31),title:'Basics + TOPIK I',korean:'Everyday sentences',topik:2,
     items:[['tk1','Sit TOPIK I and aim for Level 2','TOPIK runs in the UK a few times a year'],
@@ -1466,6 +1470,7 @@ function roadPhases(){
     items:[['go','Start the 6-year integrated medicine programme','서울대학교 의과대학']]}];
   return {P,apply,start,y};
 }
+function knownCount(){const g=new Set(myWords().map(w=>w.glyph));(S.gwu||[]).forEach(w=>g.add(w));return g.size}
 function tickOn(it){return it[3]?!!it[3]():!!S.road.ticks[it[0]]}
 function renderRoad(){
   const {P,apply,start,y}=roadPhases();const now=new Date();
@@ -1473,7 +1478,7 @@ function renderRoad(){
   const sel=S.road.sel!=null?S.road.sel:cur;
   const appDate=new Date(apply,6,6);const ms=appDate-now;const months=Math.max(0,Math.round(ms/2.63e9));
   let h=`<div class="road-h"><div><p class="label">Your goal</p><h2>Road to <em>서울대 의대</em></h2><p class="sub">Seoul National University · College of Medicine, March ${start}</p></div>
-  <div class="cd"><div><b>${Math.floor(months/12)}y ${months%12}m</b><span>until applications (July ${apply})</span></div><div><b>${hangulPct()}%</b><span>Hangul</span></div>
+  <div class="cd"><div><b>${Math.floor(months/12)}y ${months%12}m</b><span>until applications (July ${apply})</span></div><div><b>${hangulProven()?'✓':hangulPct()+'%'}</b><span>Hangul</span></div><div><b>${knownCount()}</b><span>words</span></div><div><b>${GPAT.filter(p=>gDone(gS()[p.id])).length}/${GPAT.length}</b><span>patterns</span></div>${(S.btests||[]).length?`<div><b>${Math.round(S.btests.slice(-1)[0].score/S.btests.slice(-1)[0].n*100)}%</b><span>big test</span></div>`:''}
   <label class="yr" for="ysel">School year <select id="ysel">${[7,8,9,10,11,12,13].map(n=>`<option ${n==y?'selected':''}>${n}</option>`).join('')}</select></label></div></div>
   <div class="phases">${P.map((p,i)=>{const n=p.items.filter(tickOn).length;const cls=['ph',i<cur?'past':'',i===cur?'now':'',p.goal?'gl':'',i===sel?'sel':''].join(' ');
     return `<button class="${cls}" data-i="${i}">${i===cur?'<span class="here">YOU ARE HERE</span>':''}<span class="dot">${p.goal?'★':i<cur?'✓':i+1}</span><span class="when">${p.when}</span><b>${p.title}</b><span class="tk">${n}/${p.items.length} done</span></button>`}).join('')}</div>`;
