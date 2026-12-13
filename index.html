@@ -2338,7 +2338,6 @@ function renderChal(){const ft=(S.tests||[]).slice(-1)[0],ht=(S.htests||[]).slic
   <a href="#test" class="vqc vqrow" onclick="FX=null"><span class="vqemo">📝</span><div><b>Final test</b><span>All ${ftWords().length} of your words. Type how they sound.</span></div><em>${ft?`${ft.score}/${ft.n}`:'Start'}</em></a>
   <a href="#htest" class="vqc vqrow" onclick="HX=null"><span class="vqemo">🔤</span><div><b>Hangul test</b><span>30 letters, syllables and new words.</span></div><em>${ht?`${ht.score}/${ht.n}`:'Start'}</em></a>
   <button class="vqc vqrow" id="chpat"><span class="vqemo">✍️</span><div><b>Pattern challenge</b><span>${nx?`${esc(nx.name)}: ${gProg(G[nx.id])}`:'All patterns mastered!'}</span></div><em>${GPAT.filter(p=>gDone(G[p.id])).length}/${GPAT.length}</em></button>
-  <a href="${CHAT_URL}" target="_blank" rel="noopener" class="vqc vqrow"><span class="vqemo">💬</span><div><b>Talk in Korean</b><span>Chat with Jisu, an AI partner, using the words you know.</span></div><em>↗</em></a>
   <a href="#journey" class="vqc vqrow"><span class="vqemo">👑</span><div><b>Road to 서울대 의대</b><span>Your milestones, year by year.</span></div><em>›</em></a>
   </section>`;const b=$('#chpat');if(b)b.onclick=()=>{W.view='path';LP=null;location.hash='#words';setTimeout(()=>startPLes('g:'+nextPat()),0)}}
 /* ---------- Daily Hour: a resumable ~60-minute guided session ---------- */
@@ -2406,7 +2405,6 @@ function pathRoad(){const G=gS(),[sw,tw]=solidCount(),ht=(S.htests||[]).slice(-1
   ${step(sw>=tw*0.9?'ok':'cur','📚','Your first words',`${sw} of ${tw} remembered`,`<div class="vqbar sm"><i style="width:${tw?sw/tw*100:0}%"></i></div><div class="rdb">${rc?`<button class="btn small" data-go="r">⚡ Recall ${rc}</button>`:''}<button class="btn ghost small" data-go="p">💪 Review${due?` (${due} due)`:''}</button></div>`)}
   ${step(nx?'cur':'ok','✍️','Sentence patterns',`${GPAT.filter(x=>gDone(G[x.id])).length} of ${GPAT.length} mastered · each needs 8 in a row and 30 sentences`,`<ul class="rdp">${GPAT.map((x,i)=>{const g=G[x.id],d=gDone(g),c=nx&&x.id===nx.id;return `<li class="${d?'ok':c?'cur':'lock'}"><span>${d?'✓':c?'▶':i+1}</span><div><b>${esc(x.name)}</b>${c?`<small>${gProg(g)}</small><div class="vqbar sm"><i style="width:${Math.min(100,(Math.min(g.best,GM_RUN)/GM_RUN*50)+(Math.min(g.n,GM_MIN)/GM_MIN*50))}%"></i></div>`:''}</div>${c?`<button class="btn small" data-go="g:${x.id}">Practise</button>`:d?`<button class="btn ghost small" data-go="g:${x.id}">Again</button>`:''}</li>`}).join('')}</ul>`)}
   ${step('cur','▶','New lesson each day',`${esc(UNITS[cu].lab)}, lesson ${UNITS[cu].keys.indexOf(cur)+1}`,`<div class="rdb">${lesBtn}</div>`)}
-  ${step('next','💬','Talk in Korean','Chat with an AI partner using the words you know',`<div class="rdb"><a class="btn ghost small" href="${CHAT_URL}" target="_blank" rel="noopener">Open chat ↗</a></div>`)}
   ${step('next','🏆','TOPIK 1',`About 800 words. You know ${kw} so far.`,`<div class="vqbar sm"><i style="width:${Math.min(100,kw/800*100)}%"></i></div>`)}
   </ol></section>`}
 function renderPath(){
