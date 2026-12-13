@@ -1567,6 +1567,7 @@ if(!S.noTypeSet){S.noTypeSet=1;S.noType=true}
 if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 if(!S.pause1){S.pause1=1;S.noNew=true}
+if(!S.rmLib1){S.rmLib1=1;S.gwu=(S.gwu||[]).filter(w=>w!=='도서관')}
 const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
 const needGram=()=>!!S.newCap&&!newToday()&&!((tdy().gram||0)>=1);
@@ -1986,6 +1987,13 @@ const INTRO={id:'tkintro',stage:'vocab',pos:'sentence',lvl:0,ex:'',emo:'🎤',gl
   rom:'annyeonghaseyo. jeoneun biyanieyo. jeoneun yeolse sarieyo. jeoneun haksaengieyo. hangugeoreul gongbuhaeyo. jeoneun uisaga doego sipeoyo. mannaseo bangawoyo.',
   meaning:'Hello. I am Vyan. I am thirteen. I am a student. I study Korean. I want to become a doctor. Nice to meet you.',chunks:[]};INTRO.q=INTRO.rom;INTRO.pron=INTRO.glyph;BY[INTRO.id]=INTRO;
 const TLES=TALKU.flatMap(u=>u[2]);
+const BDNEW=[['많이 아파요.','mani apayo.','It hurts a lot.','😣',[['많이','a lot'],['아파요','hurts']]],['조금 아파요.','jogeum apayo.','It hurts a little.','🤏',[['조금','a little'],['아파요','hurts']]],['괜찮아요?','gwaenchanayo?','Are you okay?','🤔',[['괜찮아요?','are you okay?']]],['열이 있어요.','yeori isseoyo.','I have a fever.','🤒',[['열이','a fever'],['있어요','I have']]],['약 주세요.','yak juseyo.','Medicine, please.','💊',[['약','medicine'],['주세요','please give me']]]];
+const BDS=BDNEW.map((r,i)=>{const it={id:'bd'+i,stage:'vocab',glyph:r[0],rom:r[1],q:r[1],meaning:r[2],emo:r[3],chunks:r[4],lvl:0,pos:'sentence',ex:'',pron:r[0]};BY[it.id]=it;return it});
+const BDW=['머리','눈','코','입','귀','손','발','다리','배','팔','목','허리'],BDNEWW=['팔','목','허리'];
+const BDMEAN={머리:'head',눈:'eye',코:'nose',입:'mouth',귀:'ear',손:'hand',발:'foot',다리:'leg',배:'stomach',팔:'arm',목:'throat, neck',허리:'lower back'};
+function bdWord(g){const ex=myWords().find(w=>w.glyph===g&&!isSent(w));if(ex)return ex;gwEntry(g);const w=BY['gw:'+g];if(w){w.meaning=BDMEAN[g]||w.meaning;if(!w.rom){const b=Object.values(BY).find(v=>v&&v.glyph===g&&v.rom&&v!==w);if(b)w.rom=b.rom}}return w}
+let BDSET=null;const bdSet=()=>BDSET||(BDSET=[...BDW.map(bdWord),STK[21],STK[22],STK[23],STK[24],STK[25],...BDS].filter(Boolean));
+const bdSolid=()=>{const I=S.bd;if(!I)return false;return bdSet().every(w=>(I.st[w.id]||0)>=INGOAL)};
 const isSent=it=>it&&it.pos==='sentence';
 const sNorm=t=>String(t).replace(/[.,?!]/g,'').replace(/\s+/g,' ').trim();
 function exSay(it){return {t:'say',id:it.id}}
@@ -2075,10 +2083,11 @@ function memBar(){const M=memS();return `<div class="memset">${M.set.map(id=>{co
 
 /* ---------- INTRO DRILL: Talk 1 sentences, again and again ---------- */
 const INGOAL=4;
-const inSet=()=>TALKU[0][2].flat().map(i=>STK[i]);
-function inS(){S.intro=S.intro||{st:{},taught:{},n:0};return S.intro}
+const isBD=()=>typeof LP!=='undefined'&&LP&&LP.k==='bd';
+const inSet=()=>isBD()?bdSet():TALKU[0][2].flat().map(i=>STK[i]);
+function inS(){if(isBD()){S.bd=S.bd||{st:{},taught:{},n:0};return S.bd}S.intro=S.intro||{st:{},taught:{},n:0};return S.intro}
 function introNext(){const I=inS(),set=inSet(),last=LP&&LP.ex.length?LP.ex[LP.ex.length-1].id:null;I.n++;
-  if(I.n%10===0&&set.filter(w=>(I.st[w.id]||0)>=2).length>=6)return exSay(INTRO);
+  if(!isBD()&&I.n%10===0&&set.filter(w=>(I.st[w.id]||0)>=2).length>=6)return exSay(INTRO);
   const fresh=set.find(w=>!I.taught[w.id]&&set.indexOf(w)<=Object.keys(I.taught).length+1);
   const weight=w=>(INGOAL+1-Math.min(INGOAL,I.st[w.id]||0))**2+(I.taught[w.id]?0:0);
   let cand=set.filter(w=>I.taught[w.id]&&w.id!==last);
@@ -2087,13 +2096,21 @@ function introNext(){const I=inS(),set=inSet(),last=LP&&LP.ex.length?LP.ex[LP.ex
   if(!cand.length){const f=set.find(w=>!I.taught[w.id])||set[0];I.taught[f.id]=1;return {t:'teach',id:f.id}}
   const ws=cand.map(weight);let r=Math.random()*ws.reduce((a,b)=>a+b,0),w=cand[0];for(let i=0;i<cand.length;i++){r-=ws[i];if(r<=0){w=cand[i];break}}
   const d=I.st[w.id]||0,pool=set.filter(x=>I.taught[x.id]);
+  if(isBD()){const sp=pool.filter(x=>isSent(x)===isSent(w)),P2=sp.length>=2?sp:set.filter(x=>isSent(x)===isSent(w));
+    const o=isSent(w)?[[()=>exSListen(w,P2),()=>exK2E(w,P2)],[()=>exOrder(w),()=>exSListen(w,P2)],[()=>exE2K(w,P2),()=>exOrder(w)],[()=>exOrder(w),()=>exE2K(w,P2)],[()=>exE2K(w,P2),()=>exOrder(w),()=>exK2E(w,P2)]][Math.min(d,4)]
+      :[[()=>exListen(w,P2),()=>exK2E(w,P2)],[()=>exE2K(w,P2),()=>exListen(w,P2)],[()=>exE2K(w,P2),()=>exK2E(w,P2)],[()=>exListen(w,P2),()=>exE2K(w,P2)],[()=>exE2K(w,P2),()=>exK2E(w,P2)]][Math.min(d,4)];
+    return o[Math.floor(Math.random()*o.length)]()}
   const opts=[[()=>exSListen(w,pool),()=>exK2E(w,pool)],[()=>exOrder(w),()=>exSListen(w,pool)],[()=>exE2K(w,pool),()=>exOrder(w)],[()=>exOrder(w),()=>exSay(w)],[()=>exSay(w),()=>exSay(w),()=>exOrder(w),()=>exE2K(w,pool)]][Math.min(d,4)];
   return opts[Math.floor(Math.random()*opts.length)]()}
 function introAfter(e,ok,idk){tdy().intro++;if(e.id==='tkintro')return;const I=inS(),d=I.st[e.id]||0;
-  if(ok&&!idk){I.st[e.id]=d+1;if(d+1===INGOAL){LP.grad=e.id;S.xp+=3}}else I.st[e.id]=Math.max(0,d-2)}
+  if(ok&&!idk){I.st[e.id]=d+1;if(d+1===INGOAL){LP.grad=e.id;S.xp+=3;if(isBD()){const sr=srs();if(!sr[e.id])sr[e.id]={iv:1,due:dayNum()+1,n:INGOAL};const g=String(e.id).startsWith('gw:')?e.id.slice(3):null;if(g&&WBI[g]){S.gwu=S.gwu||[];if(!S.gwu.includes(g))S.gwu.push(g)}KNG=null}}}else I.st[e.id]=Math.max(0,d-2)}
+function startBD(){LP={k:'bd',ex:[],i:0,combo:0,hearts:99,total:0,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},t0:Date.now()};
+  const I=inS();if(!I.seed){I.seed=1;const kg=new Set(myWords().map(w=>w.glyph).concat((S.gwu||[]).filter(g=>!BDNEWW.includes(g))));bdSet().forEach(w=>{if(!isSent(w)&&kg.has(w.glyph)){I.taught[w.id]=1;I.st[w.id]=Math.max(I.st[w.id]||0,2)}})}
+  W.view='path';if(location.hash!=='#words')location.hash='words';LP.ex.push(introNext());save();renderWords()}
 function startIntro(){inS();LP={k:'i',ex:[],i:0,combo:0,hearts:99,total:0,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},t0:Date.now()};LP.ex.push(introNext());save();renderWords()}
 function introBar(){const I=inS(),set=inSet(),solid=set.filter(w=>(I.st[w.id]||0)>=INGOAL).length;
-  return `<div class="memset">${set.map(w=>{const d=Math.min(INGOAL,I.st[w.id]||0);return `<span class="inchip ${I.taught[w.id]?'':'new'}" title="${esc(w.glyph)}">${w.emo}<i>${[...Array(INGOAL).keys()].map(j=>`<em class="${j<d?'on':''}"></em>`).join('')}</i></span>`}).join('')}<span class="tip" style="margin:0">🙋 ${solid}/${set.length} solid</span></div>`}
+  if(isBD()){const tot=set.reduce((a,w)=>a+Math.min(INGOAL,I.st[w.id]||0),0);return `<div class="lprog" title="Body & doctor"><i style="width:${tot/(set.length*INGOAL)*100}%"></i></div><span class="tip" style="margin:0;white-space:nowrap">🩺 ${solid}/${set.length}</span>`}
+  return `<div class="memset">${set.map(w=>{const d=Math.min(INGOAL,I.st[w.id]||0);return `<span class="inchip ${I.taught[w.id]?'':'new'}" title="${esc(w.glyph)}">${w.emo||`<small class="ko" style="font-size:11px">${esc(w.glyph)}</small>`}<i>${[...Array(INGOAL).keys()].map(j=>`<em class="${j<d?'on':''}"></em>`).join('')}</i></span>`}).join('')}<span class="tip" style="margin:0">${isBD()?'🩺':'🙋'} ${solid}/${set.length} solid</span></div>`}
 
 /* ---------- PLAY: one-button mixed round ---------- */
 const HOOK2={"것": "“Got” a thing? 것 = thing.", "하다": "“Ha! Da!” You DO it. 하다 = to do.", "있다": "“It” is there. 있다 = to be there / to have.", "없다": "“Up, da… gone!” 없다 = not there / don’t have.", "되다": "You become what you do. 되다 = to become.", "수": "“Sue can do it.” 수 = a way / can.", "나": "“Na, me!” 나 = I (casual).", "그": "“Gu” over there. 그 = that / he.", "우리": "“Oo, really? Us?” 우리 = we / our.", "이": "Short “ee”. 이 = this (also tooth, two). The sentence tells you which.", "아니다": "Like 아니요 (no). 아니다 = is not.", "보다": "“Bo(o)k-da”: you see a book. 보다 = to see.", "등": "“Dung” on your back! 등 = back.", "때": "“Tae” time. 때 = time / when.", "거": "Short for 것. 거 = thing (casual).", "같다": "“Got-da same one!” 같다 = to be the same.", "주다": "Like 주세요 (please give). 주다 = to give.", "가다": "“Ga!” Go! 가다 = to go (like 안녕히 가세요).", "년": "“New-yeon”: New Year. 년 = year.", "한": "한 = one (as in 한 개, one thing). Same sound as 한국.", "말": "“Mal” talks a lot. 말 = words / speech (also horse).", "일": "“Ill” from work. 일 = work / job (also day, one).", "꽃": "A “cot” full of flowers. 꽃 = flower.", "떡": "“Tuck” into rice cake. 떡 = rice cake.", "시계": "“See-gye”: see the time. 시계 = clock / watch."};
@@ -2238,7 +2255,10 @@ function buildGram(pid){const G=gS(),ex=[],pids=pid==='mix'?gAllowed().filter(p=
   pids.forEach(id=>{if(!G[id].seen)ex.push({t:'gteach',id:'gt:'+id,pid:id})});
   {const nw=gUnlock(pid==='mix'?null:pid);GFOC=nw.length?nw:(S.gwu||[]).slice(-6);nw.forEach(w=>ex.push({t:'teach',id:'gw:'+w}));if(nw.length)save()}
   {const m=gMatch(pids);if(m)ex.push(m)}
-  for(let i=0;i<10;i++){const id=pids[i%pids.length],st=Math.min(2,Math.floor(i/(pid==='mix'?2:3.4)));ex.push(gEx(id,pid==='mix'?Math.floor(Math.random()*3):st));if(i===5){const m=gMatch(pids);if(m)ex.push(m)}}
+  const oldP=GPAT.filter(p=>p.id!==pid&&p.id!=='p9'&&gDone(G[p.id])),oldS=Object.keys(S.srs||{}).map(k=>BY[k]).filter(w=>w&&isSent(w));let oi=0;
+  for(let i=0;i<10;i++){if(pid!=='mix'&&(i===3||i===6||i===9)&&(oldP.length||oldS.length>=4)){const useP=oldP.length&&(oi%2===0||oldS.length<4);oi++;
+      if(useP)ex.push(gEx(rnd(oldP).id,Math.floor(Math.random()*3)));else{const w=rnd(oldS);ex.push(Math.random()<.5?exSListen(w,oldS):exOrder(w))}continue}
+    const id=pids[i%pids.length],st=Math.min(2,Math.floor(i/(pid==='mix'?2:3.4)));ex.push(gEx(id,pid==='mix'?Math.floor(Math.random()*3):st));if(i===5){const m=gMatch(pids);if(m)ex.push(m)}}
   {const m=gMatch(pids,5);if(m)ex.push(m)}return ex}
 GPAT.forEach(p=>{BY['gt:'+p.id]={id:'gt:'+p.id,stage:'gram',pos:'gteach',glyph:p.ex[0][0],rom:'',meaning:p.name,lvl:0,ex:'',pron:p.ex[0][0]}});
 function gAfter(e,ok,idk){if(!e.pid)return;const g=gS()[e.pid];g.n++;if(ok&&!idk){g.st++;g.best=Math.max(g.best,g.st)}else g.st=0}
@@ -2259,7 +2279,7 @@ function kbHTML(){const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div c
 function renderSentHome(){const G=gS();
   return `<div class="panel" style="margin-bottom:14px"><p class="label">Make your own sentences</p><h3 style="margin:2px 0">✍️ 6 patterns × your words = hundreds of sentences</h3>
   <p class="tip" style="margin:0">Each pattern: a 1-minute rule, then particles, word tiles and typing real Korean. Type with your normal keyboard (standard Korean layout: R = ㄱ, K = ㅏ…) or tap the on-screen keys.</p>
-  <div class="row" style="margin-top:10px"><button class="btn playbig" id="gmix" ${GPAT.some(p=>G[p.id].seen)?'':'disabled'}>▶ Mixed practice</button></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn playbig" id="gmix" ${GPAT.some(p=>G[p.id].seen)?'':'disabled'}>▶ Mixed practice</button><button class="btn ghost" id="gbd">🩺 Body &amp; doctor ${S.bd?`(${bdSet().filter(w=>(S.bd.st[w.id]||0)>=INGOAL).length}/${bdSet().length})`:''}</button></div></div>
   <div class="gpats">${GPAT.map((p,i)=>{const g=G[p.id],done=gDone(g);return `<button class="gpat ${done?'done':''}" data-gp="${p.id}"><span class="ge">${p.emo}</span><b>${i+1}. ${esc(p.name)}</b><code>${esc(p.f)}</code><small>${done?'✅ mastered':g.seen?gProg(g):'new'}</small></button>`}).join('')}</div>`}
 
 /* ---------- SIMPLE HOME (one button) ---------- */
@@ -2479,7 +2499,7 @@ function renderChal(){const ft=(S.tests||[]).slice(-1)[0],ht=(S.htests||[]).slic
 const HRB=[
  {ic:'⚡',t:'Warm-up: recall & reviews',min:10,k:()=>rcReady().length?'r':'a'},
  {ic:'✍️',t:'Build sentences',min:15,k:()=>'g:'+nextPat()},
- {ic:'▶',t:'New lesson',min:8,k:()=>(!NONEW()&&!newToday()&&!needGram())?curLesson():'p'},
+ {get ic(){return bdSolid()?'▶':'🩺'},get t(){return bdSolid()?'New lesson':'Body & doctor'},min:8,k:()=>!bdSolid()?'bd':(!NONEW()&&!newToday()&&!needGram())?curLesson():'p'},
  {ic:'🔀',t:'Mixed sentences',min:12,k:()=>'g:mix'},
  {ic:'🧠',t:'Memory: my words',min:8,k:()=>'m'},
  {ic:'⚡',t:'Final review',min:7,k:()=>'a'}];
@@ -2503,26 +2523,27 @@ function hrCard(){const H=hrS(),tot=hrTotal(),m=Math.floor(tot/60),done=hrDone()
   <div class="hrblocks">${HRB.map((b,i)=>{const st=i<cur?'ok':i===cur&&started?'cur':'';return `<span class="hrb ${st}" title="${esc(b.t)} (${b.min} min)">${st==='ok'?'✓':b.ic}<i>${b.min}m</i></span>`}).join('')}</div>
   ${done?'':`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="hrgo" style="flex:1">${!started?'▶ Start my hour':'▶ Continue: '+esc(HRB[cur].t)}</button>${started?'<button class="btn ghost small" id="hrskip" title="Skip this block">Skip ⏭</button>':''}</div>`}</div>`}
 let LP=null;
-function startPLes(k){if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(!NONEW()&&needGram()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✍️ Build sentences first: one round, then your new lesson unlocks.');startPLes('g:'+nextPat());return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
+function startPLes(k){if(k==='bd'){startBD();return}if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(!NONEW()&&needGram()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✍️ Build sentences first: one round, then your new lesson unlocks.');startPLes('g:'+nextPat());return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
   LP={k,ex,i:0,combo:0,hearts:5,total:ex.length,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},words:new Set(ex.flatMap(e=>e.ids||[e.id])),t0:Date.now()};renderWords()}
 function lpSrs(id,ok){const sr=srs(),t=dayNum();let x=sr[id];
   if(!x){if(ok){sr[id]={iv:1,due:t+1,n:1}}return}
   x.n++;if(!ok){x.iv=0;x.due=t}else if(x.due<=t){x.iv=x.iv<1?1:Math.round(x.iv*2.5);x.due=t+x.iv}}
 function lpAnswer(ok,ansText,idk){const e=LP.ex[LP.i];LP.ok=ok;LP.ans=ansText;LP.idk=!!idk;
-  if(e.t!=='teach'&&e.t!=='match'){const it=BY[e.id];record(it,ok);if(ok){LP.right++;S.xp+=1;LP.combo=(LP.combo||0)+1;sfx('ok')}else{if(!idk){LP.wrong++;if(LP.k!=='m'&&LP.k!=='r'&&LP.k!=='i'&&LP.k!=='a'&&!String(LP.k).startsWith('g:')&&e.t!=='say')LP.hearts--;sfx('bad')}LP.combo=0;if(LP.k!=='m'&&LP.k!=='i'&&(e.rq||0)<2){const nx=e.pid?{...e,src:undefined}:e.t==='type'?exType(it):e.t==='build'?exBuild(it):e.t==='e2k'?exE2K(it):e.t==='pic'?exPic(it):e.t==='listen'?(isSent(it)?exSListen(it):exK2E(it)):e.t==='say'?exSay(it):e.t==='order'?exOrder(it):exK2E(it);nx.rq=(e.rq||0)+1;LP.ex.push(nx)}}
+  if(e.t!=='teach'&&e.t!=='match'){const it=BY[e.id];record(it,ok);if(ok){LP.right++;S.xp+=1;LP.combo=(LP.combo||0)+1;sfx('ok')}else{if(!idk){LP.wrong++;if(LP.k!=='m'&&LP.k!=='r'&&LP.k!=='i'&&LP.k!=='bd'&&LP.k!=='a'&&!String(LP.k).startsWith('g:')&&e.t!=='say')LP.hearts--;sfx('bad')}LP.combo=0;if(LP.k!=='m'&&LP.k!=='i'&&LP.k!=='bd'&&(e.rq||0)<2){const nx=e.pid?{...e,src:undefined}:e.t==='type'?exType(it):e.t==='build'?exBuild(it):e.t==='e2k'?exE2K(it):e.t==='pic'?exPic(it):e.t==='listen'?(isSent(it)?exSListen(it):exK2E(it)):e.t==='say'?exSay(it):e.t==='order'?exOrder(it):exK2E(it);nx.rq=(e.rq||0)+1;LP.ex.push(nx)}}
     if(String(LP.k).startsWith('g:'))gAfter(e,ok,idk);
     else if(LP.k==='a')autoAfter(e,ok,idk);
-    else if(LP.k==='i')introAfter(e,ok,idk);
+    else if(LP.k==='i'||LP.k==='bd')introAfter(e,ok,idk);
     else if(LP.k==='r'){LP.rseen=LP.rseen||new Set();if(!LP.rseen.has(e.id)){LP.rseen.add(e.id);rcAfter(e.id,ok&&!idk)}}
     else if(LP.k==='m')memAfter(e,ok,idk);else if(LP.k==='p')lpSrs(e.id,ok);else if(!ok)LP.bad=(LP.bad||new Set()).add(e.id)}
   save();renderStats();renderWords()}
-function lpNext(){if(LP){LP.sayRev=false;LP.sayHint=false;LP.kb=[];LP.gHint=false}if(LP.k==='i'){LP.grad=null;LP.ex.push(introNext())}if(LP.k==='m'){LP.grad=null;LP.back=null;LP.ex.push(memNext())}LP.i++;LP.ans=null;LP.ok=null;LP.idk=false;LP.pick=[];LP.mt={l:null,done:[],bad:null};
+function lpNext(){if(LP){LP.sayRev=false;LP.sayHint=false;LP.kb=[];LP.gHint=false}if(LP.k==='i'){LP.grad=null;LP.ex.push(introNext())}if(LP.k==='bd'){LP.grad=null;if(!bdSolid())LP.ex.push(introNext());else setTimeout(()=>{try{toast('🩺 Body & doctor: all solid!')}catch(e){}},200)}if(LP.k==='m'){LP.grad=null;LP.back=null;LP.ex.push(memNext())}LP.i++;LP.ans=null;LP.ok=null;LP.idk=false;LP.pick=[];LP.mt={l:null,done:[],bad:null};
   if(LP.hearts<=0){LP.over='hearts'}else if(LP.i>=LP.ex.length){LP.over='done';lpFinish()}renderWords()}
 function lpFinish(){const p=pathS(),k=LP.k;let xp=10+(LP.wrong===0?5:0);
   if(k==='p'){tdy().prac=(tdy().prac||0)+1}
   if(String(k).startsWith('g:')){xp=8+(LP.wrong===0?5:0);S.gRounds=(S.gRounds||0)+1;tdy().gram=(tdy().gram||0)+1}
   else if(k==='a'){xp=5+(LP.wrong===0?5:0);S.rounds=(S.rounds||0)+1;const T=tdy();T.rounds=(T.rounds||0)+1;if(T.rounds===RGOAL){xp+=15;setTimeout(()=>{try{toast('🎉 Daily goal done! +15 XP');burst($('.lend'),80)}catch(e){}},300)}}
   else if(k==='r'){xp=5+(LP.wrong===0?5:0)}
+  else if(k==='bd'||k==='i'){xp=10}
   else if(k!=='p'){tdy().les++;if(!(p[k]>0))S.newLesDay=dayNum();p[k]=Math.min(3,(p[k]||0)+1);lesWords(k).forEach(w=>{rcAdd(w.id);if(!(LP.bad&&LP.bad.has(w.id)))lpSrs(w.id,true);else{const sr=srs();if(!sr[w.id])sr[w.id]={iv:0,due:dayNum(),n:1}}});
     const U=UNITS[unitOf(k)];if(p[k]===1&&U&&U.keys.every(x=>p[x]>0))xp+=20}
   sfx('win');
@@ -2557,7 +2578,7 @@ function renderPath(){
 let PW={early:false};
 function lpAuto(){if(!LP||LP.over)return;const e=LP.ex[LP.i];if(!e||!e.id)return;const fb=LP.ok!==null,k=LP.i+':'+fb;if(LP.played===k)return;if(S.autoOff&&e.t!=='listen')return;if(e.t==='say'||e.t==='order'&&!fb)return;if(e.t==='teach'||fb||e.t==='k2e'||e.t==='pic'||e.t==='listen'){LP.played=k;setTimeout(()=>playKo(BY[e.id].glyph,undefined,true),120)}}
 function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(100,LP.i/LP.ex.length*100);
-  let h=`<div class="lesson"><div class="lbar"><button class="btn ghost small" id="lquit" aria-label="Quit lesson">✕</button>${LP.k==='m'?memBar():LP.k==='i'?introBar():`<div class="lprog"><i style="width:${prog}%"></i></div>`}<button class="btn ghost small" id="lsnd" aria-label="Sound effects on or off" title="Sound effects">${S.sfxOff?'🔇':'🔔'}</button><button class="btn ghost small" id="lauto" title="Say words automatically" aria-label="Say words automatically">${S.autoOff?'🗣️ off':'🗣️ on'}</button>${LP.k==='m'||LP.k==='r'||LP.k==='i'||LP.k==='a'||String(LP.k).startsWith('g:')?'':`<span class="hearts">${'❤️'.repeat(Math.max(0,LP.hearts))}${'🤍'.repeat(5-Math.max(0,LP.hearts))}</span>`}</div>`;
+  let h=`<div class="lesson"><div class="lbar"><button class="btn ghost small" id="lquit" aria-label="Quit lesson">✕</button>${LP.k==='m'?memBar():(LP.k==='i'||LP.k==='bd')?introBar():`<div class="lprog"><i style="width:${prog}%"></i></div>`}<button class="btn ghost small" id="lsnd" aria-label="Sound effects on or off" title="Sound effects">${S.sfxOff?'🔇':'🔔'}</button><button class="btn ghost small" id="lauto" title="Say words automatically" aria-label="Say words automatically">${S.autoOff?'🗣️ off':'🗣️ on'}</button>${LP.k==='m'||LP.k==='r'||LP.k==='i'||LP.k==='bd'||LP.k==='a'||String(LP.k).startsWith('g:')?'':`<span class="hearts">${'❤️'.repeat(Math.max(0,LP.hearts))}${'🤍'.repeat(5-Math.max(0,LP.hearts))}</span>`}</div>`;
   if(LP.over==='hearts')return h+`<div class="panel lend vcard"><div style="font-size:64px">💔</div><h2>Out of hearts</h2><p class="sub">No stress. Those words will come up again. Try the lesson once more.</p><div class="row" style="justify-content:center"><button class="btn" id="lretry">Try again ↵</button><button class="btn ghost" id="lback">Back to path</button></div></div></div>`;
   if(LP.over==='done'){const acc=Math.round(LP.right/Math.max(1,LP.right+LP.wrong)*100),mins=Math.max(1,Math.round((Date.now()-LP.t0)/60000));
     return h+`<div class="panel lend vcard"><div style="font-size:64px">${LP.wrong===0?'🏆':'🎉'}</div><h2>${String(LP.k).startsWith('g:')?(LP.wrong===0?'✍️ Perfect sentences!':'✍️ Sentences done!'):LP.k==='a'?(LP.wrong===0?'🔥 Perfect round!':'✅ Round done!'):LP.k==='r'?'⚡ Recall done!':LP.k==='p'?'Practice done!':'Lesson complete!'}</h2>
@@ -2611,7 +2632,7 @@ function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(1
   if(!fb&&e.t!=='match'&&e.t!=='say'&&e.t!=='gteach')h+=`<p style="margin:14px 0 0"><button class="btn ghost small" id="lidk">🤔 Not sure? Show me <small style="opacity:.7">(no heart lost)</small></button></p>`;
   if(fb&&it&&String(it.id).startsWith('gs:'))h+=gBreak(it.glyph,it.meaning);
   if(fb&&e.t==='match'&&e.gm)h+=`<div class="gbreaks">${e.ids.map(id=>gBreak(BY[id].glyph,BY[id].meaning)).join('')}</div>`;
-  if(fb)h+=`<div class="lfb ${LP.ok?'good':LP.idk?'idk':'bad'}"><div><b>${LP.idk?'💡 Here it is. Take a second to remember it:':LP.ok?(LP.near?'✅ Almost! Watch the spelling':['✅ Nice!','✅ Correct!','✅ Great!','✅ Yes!'][LP.i%4]):'❌ Correct answer:'}</b>${LP.grad?` <span class="lcombo">🔒 ${esc(BY[LP.grad].glyph)} locked in! A new word joins next.</span>`:''}${LP.k==='i'&&LP.ok&&!LP.grad&&e.id!=='tkintro'?` <span class="tip" style="margin-left:6px">${Math.min(INGOAL,inS().st[e.id]||0)}/${INGOAL} for this one</span>`:''}${LP.k==='m'&&LP.ok&&!LP.grad&&!e.rev?` <span class="tip" style="margin-left:6px">${memS().st[e.id]||0}/${MEMGOAL} in a row</span>`:''}${e.rev?` <span class="tip" style="margin-left:6px">${LP.back?'↺ This one goes back into your 3 words for more practice.':'↺ quick check on an old word'}</span>`:''}${LP.ok&&LP.combo>=3?` <span class="lcombo">🔥 ${LP.combo} in a row!</span>`:''}
+  if(fb)h+=`<div class="lfb ${LP.ok?'good':LP.idk?'idk':'bad'}"><div><b>${LP.idk?'💡 Here it is. Take a second to remember it:':LP.ok?(LP.near?'✅ Almost! Watch the spelling':['✅ Nice!','✅ Correct!','✅ Great!','✅ Yes!'][LP.i%4]):'❌ Correct answer:'}</b>${LP.grad?` <span class="lcombo">🔒 ${esc(BY[LP.grad].glyph)} locked in! A new word joins next.</span>`:''}${(LP.k==='i'||LP.k==='bd')&&LP.ok&&!LP.grad&&e.id!=='tkintro'?` <span class="tip" style="margin-left:6px">${Math.min(INGOAL,inS().st[e.id]||0)}/${INGOAL} for this one</span>`:''}${LP.k==='m'&&LP.ok&&!LP.grad&&!e.rev?` <span class="tip" style="margin-left:6px">${memS().st[e.id]||0}/${MEMGOAL} in a row</span>`:''}${e.rev?` <span class="tip" style="margin-left:6px">${LP.back?'↺ This one goes back into your 3 words for more practice.':'↺ quick check on an old word'}</span>`:''}${LP.ok&&LP.combo>=3?` <span class="lcombo">🔥 ${LP.combo} in a row!</span>`:''}
     ${it&&e.t!=='match'?`<div style="margin-top:4px">${it.emo?it.emo+' ':''}<b style="font:500 22px var(--f-ko)">${esc(it.glyph)}</b>${it.rom?` · <b>${esc(it.rom)}</b>`:''} · ${esc(shortM(it.meaning))} ${hearBtn(it.glyph)}</div>${LP.k&&String(LP.k).startsWith('g:')&&it.part&&!LP.ok?`<div class="tip" style="margin-top:4px">📏 ${esc(it.part[0])} ends with ${bat(it.part[0])?'a bottom letter':'a vowel'} → <b>${esc(it.part[1][it.part[2]])}</b></div>`:''}${!LP.ok&&hookOf(it)?`<div class="tip" style="margin-top:4px">🧠 ${esc(hookOf(it))}</div>`:''}`:''}</div><button class="btn" id="lcont">Continue ↵</button></div>`;
   return h+`</div></div>`}
 function bindPath(){
@@ -2637,7 +2658,7 @@ function bindPath(){
   main.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{LP.mt.l=b.dataset.ml;LP.mt.bad=null;if(e.gm)playKo(BY[b.dataset.ml].glyph,undefined,true);renderWords()});
   main.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const m=LP.mt;if(!m.l)return;const r=b.dataset.mr;
     if(r===m.l){m.done.push(r);record(BY[r],true);LP.right++;LP.combo=(LP.combo||0)+1;sfx('ok');m.l=null;if(m.done.length===e.ids.length){LP.ok=true;LP.ans='';save();renderStats()}}
-    else{m.bad=[m.l,r];record(BY[m.l],false);LP.wrong++;if(!(LP.k==='a'||LP.k==='m'||LP.k==='i'||LP.k==='r'||String(LP.k).startsWith('g:')))LP.hearts--;LP.combo=0;sfx('bad');if(e.gm)gAfter({pid:BY[m.l].pid},false,false);else if(LP.k==='p')lpSrs(m.l,false);else LP.bad=(LP.bad||new Set()).add(m.l);m.l=null;if(LP.hearts<=0){LP.over='hearts'}}
+    else{m.bad=[m.l,r];record(BY[m.l],false);LP.wrong++;if(!(LP.k==='a'||LP.k==='m'||LP.k==='i'||LP.k==='bd'||LP.k==='r'||String(LP.k).startsWith('g:')))LP.hearts--;LP.combo=0;sfx('bad');if(e.gm)gAfter({pid:BY[m.l].pid},false,false);else if(LP.k==='p')lpSrs(m.l,false);else LP.bad=(LP.bad||new Set()).add(m.l);m.l=null;if(LP.hearts<=0){LP.over='hearts'}}
     save();renderWords()});
 }
 function gKey(k){if(!LP||LP.ok!==null)return;const e=LP.ex[LP.i];if(e.t!=='gwrite')return;LP.kb=LP.kb||[];
@@ -2653,6 +2674,45 @@ function pathKey(e){if(!(location.hash==='#words'&&W.view==='path'&&LP))return f
   if(e.key==='Enter'&&(LP.ok!==null||ex.t==='teach'||ex.t==='gteach')){e.preventDefault();lpNext();return true}
   if(LP.ok===null&&/^[1-4]$/.test(e.key)&&(ex.t==='k2e'||ex.t==='e2k'||ex.t==='pic'||ex.t==='listen')){const b=main.querySelectorAll('[data-lo]')[+e.key-1];if(b)b.click();return true}
   return false}
+
+/* ---------- READ & TRANSLATE: read a paragraph, write it in English ---------- */
+const RTP=[
+ {t:'About me',e:'🙋',g:[],s:[['안녕하세요.','Hello.','hello/hi/hey'],['저는 비얀이에요.','I am Vyan.','vyan/biyan'],['저는 열세 살이에요.','I am thirteen.','thirteen/13'],['저는 학생이에요.','I am a student.','student/pupil'],['영국에서 왔어요.','I am from the UK.','uk/britain/british/england/united'],['한국어를 공부해요.','I study Korean.','study/studying/learn|korean'],['저는 의사가 되고 싶어요.','I want to become a doctor.','want/wanna|doctor']]},
+ {t:'What I have',e:'🎒',g:[],s:[['이거 책이에요.','This is a book.','book'],['이거 주스예요.','This is juice.','juice'],['사과가 없어요.','There are no apples.','apple|no/not/don/isn/aren/none/any'],['빵이 있어요.','There is bread.','bread'],['친구가 있어요.','I have a friend.','friend']]},
+ {t:'My family',e:'👨‍👩‍👦',g:[['도','too, also'],['는','marks the topic, like in 저는']],s:[['저는 형이 있어요.','I have an older brother.','have/got|brother'],['누나도 있어요.','I have an older sister too.','sister'],['동생이 없어요.','I don’t have a younger brother or sister.','no/not/don/haven/without|brother/sister/sibling'],['엄마는 의사예요.','My mum is a doctor.','mum/mom/mother|doctor'],['아빠는 선생님이에요.','My dad is a teacher.','dad/father|teacher']]},
+ {t:'At the café',e:'☕',g:[['도','too, also']],s:[['안녕하세요!','Hello!','hello/hi/hey'],['커피 주세요.','Coffee, please.','coffee'],['빵도 주세요.','Bread too, please.','bread'],['우유가 없어요.','There is no milk.','milk|no/not/out/isn/don/any/none'],['괜찮아요.','It’s okay.','okay/ok/fine/alright/good'],['감사합니다!','Thank you!','thank']]},
+ {t:'Lunch with Jisu',e:'🍜',g:[['도','too, also'],['정말','really']],s:[['이름이 뭐예요?','What is your name?','name'],['지수예요.','I’m Jisu.','jisu'],['라면 주세요!','Ramen, please!','ramen/ramyeon/ramyun/noodle'],['김치도 주세요.','Kimchi too, please.','kimchi'],['정말 맛있어요!','It’s really tasty!','tasty/delicious/good/yummy/nice/tastes']]},
+ {t:'At the doctor',e:'🩺',bd:1,g:[],s:[['괜찮아요?','Are you okay?','okay/ok/alright/fine'],['아니요.','No.','no'],['머리가 아파요.','My head hurts.','head|hurt/pain/ache/sore'],['많이 아파요?','Does it hurt a lot?','hurt/pain/ache/sore|lot/much/very/bad'],['네, 많이 아파요.','Yes, it hurts a lot.','yes/yeah|lot/much/very/bad'],['열이 있어요.','I have a fever.','fever/temperature'],['병원에 가요!','Go to the hospital!','hospital']]},
+ {t:'My foot and leg',e:'🦶',bd:1,g:[['도','too, also'],['먹었어요','ate, took (past of 먹어요)']],s:[['발이 아파요.','My foot hurts.','foot|hurt/pain/ache/sore'],['다리도 아파요.','My leg hurts too.','leg'],['조금 아파요.','It hurts a little.','little/bit/slight/abit'],['괜찮아요.','I’m okay.','okay/ok/fine/alright/good'],['약 먹었어요.','I took my medicine.','medicine/pill/tablet/meds/medication']]},
+ {t:'Where does it hurt?',e:'🤒',bd:1,g:[['도','too, also']],s:[['어디가 아파요?','Where does it hurt?','where'],['귀가 아파요.','My ear hurts.','ear'],['목도 아파요.','My throat hurts too.','throat/neck'],['열이 있어요?','Do you have a fever?','fever/temperature'],['아니요, 열이 없어요.','No, I don’t have a fever.','no|fever/temperature'],['약 주세요.','Medicine, please.','medicine/pill/tablet/meds/medication']]}];
+let RT=null;
+const rtNorm=t=>' '+String(t||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/n't/g,' not').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+function rtOk(typed,keys){const T=rtNorm(typed);if(T.trim().length<1)return false;return keys.split('|').every(g=>g.split('/').some(a=>T.includes(' '+a)))}
+function rtUnlocked(P){return !P.bd||!!(S.bd&&Object.keys(S.bd.taught||{}).length>=10)}
+function renderTrans(){const R=S.rt||{};
+  if(!RT){return `<div class="panel" style="margin-bottom:14px"><p class="label">Read &amp; translate</p><h3 style="margin:2px 0">📖 Read Korean, write it in English</h3><p class="tip" style="margin:0">Each paragraph only uses words and patterns you know. Read each line, type what it means in English, then check. Small new bits are explained at the top.</p></div>
+    <div class="rdlist">${RTP.map((P,i)=>{const u=rtUnlocked(P),r=R[i];return `<button class="rdi" data-rt="${i}" ${u?'':'disabled style="opacity:.55"'}><b>${P.e} ${esc(P.t)}</b><span class="ko" style="font-size:15px">${esc(P.s[0][0])} …</span><small>${P.s.length} lines${r?` · best ${r.best}/${P.s.length}`:''}${u?'':' · 🔒 after a 🩺 Body &amp; doctor round'}</small></button>`}).join('')}</div>`}
+  const P=RTP[RT.i];
+  return `<div class="panel" style="max-width:720px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost small" id="rtx">✕</button><b>${P.e} ${esc(P.t)}</b><button class="btn ghost small" id="rtall">🔊 All</button></div>
+   ${P.g.length?`<div class="tip" style="margin:10px 0 0">New bits: ${P.g.map(x=>`<b class="ko">${esc(x[0])}</b> = ${esc(x[1])}`).join(' · ')}</div>`:''}
+   <div style="display:grid;gap:14px;margin-top:14px">${P.s.map((x,j)=>{const c=RT.res[j];return `<div class="rtl" style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid ${c==null?'rgba(255,255,255,.1)':c?'var(--jade)':'var(--verm)'}">
+     <div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><button class="btn ghost small" data-rts="${j}" aria-label="Play">🔊</button><span class="ko" style="font-size:22px;line-height:1.3">${esc(x[0])}</span></div>
+     <input data-rti="${j}" autocomplete="off" spellcheck="false" placeholder="In English…" value="${esc(RT.ans[j]||'')}" ${RT.checked?'disabled':''} style="width:100%;box-sizing:border-box;margin-top:8px;font:500 17px var(--f-body);padding:10px 12px;border-radius:12px;background:var(--bg2);color:var(--fg);border:1px solid var(--line)">
+     ${RT.checked?`<div style="margin-top:6px;font-size:14px">${c?'✅':'❌'} <b>${esc(x[1])}</b>${c?'':` <button class="btn ghost small" data-rtok="${j}" style="margin-left:6px">I was right</button>`}</div>`:''}</div>`}).join('')}</div>
+   <div class="row" style="justify-content:center;gap:10px;margin-top:16px">${RT.checked?`<div style="width:100%;text-align:center;font:700 20px var(--f-body)">${RT.res.filter(Boolean).length} / ${P.s.length} lines right</div><button class="btn ghost" id="rtagain">Try again</button><button class="btn" id="rtnext">Next paragraph ›</button>`:`<button class="btn" id="rtcheck" style="min-width:200px">Check</button>`}</div></div>`}
+function rtSave(){const P=RTP[RT.i],sc=RT.res.filter(Boolean).length;S.rt=S.rt||{};const r=S.rt[RT.i]||{best:0,n:0};r.best=Math.max(r.best,sc);r.n=(r.n||0)+(RT.saved?0:1);r.d=today();S.rt[RT.i]=r;RT.saved=1;tdy().rev=(tdy().rev||0)+0;save()}
+function bindTrans(){
+  main.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RT={i:+b.dataset.rt,ans:[],res:[],checked:false};renderWords()});
+  if(!RT)return;const P=RTP[RT.i];
+  main.querySelectorAll('[data-rti]').forEach(inp=>{inp.oninput=()=>{RT.ans[+inp.dataset.rti]=inp.value};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const n=main.querySelector(`[data-rti="${+inp.dataset.rti+1}"]`);if(n)n.focus();else{const c=$('#rtcheck');if(c)c.click()}}}});
+  main.querySelectorAll('[data-rts]').forEach(b=>b.onclick=()=>speak(P.s[+b.dataset.rts][0]));
+  $('#rtall').onclick=async()=>{for(const x of P.s){try{await playKo(x[0]);await lsEnd()}catch(e){}}};
+  $('#rtx').onclick=()=>{RT=null;renderWords()};
+  const c=$('#rtcheck');if(c)c.onclick=()=>{RT.res=P.s.map((x,j)=>rtOk(RT.ans[j],x[2]));RT.checked=true;rtSave();try{sfx(RT.res.every(Boolean)?'win':'ok')}catch(e){}renderWords()};
+  main.querySelectorAll('[data-rtok]').forEach(b=>b.onclick=()=>{RT.res[+b.dataset.rtok]=true;rtSave();renderWords()});
+  const a=$('#rtagain');if(a)a.onclick=()=>{RT={i:RT.i,ans:[],res:[],checked:false};renderWords()};
+  const n=$('#rtnext');if(n)n.onclick=()=>{let k=RT.i;for(let t=0;t<RTP.length;t++){k=(k+1)%RTP.length;if(rtUnlocked(RTP[k]))break}RT={i:k,ans:[],res:[],checked:false};renderWords()};
+  if(!RT.checked){const f=main.querySelector('[data-rti]');if(f&&!RT.ans.some(Boolean))setTimeout(()=>f.focus(),50)}}
 /* ---------- FLASHCARDS + READ ---------- */
 const PARAS=[
  {t:'Saying hello',ko:'A: {안녕하세요}! B: 네, 안녕하세요. A: {이름}이 뭐예요? B: 제 이름은 지수예요. A: {감사합니다}!',en:'A: Hello! B: Yes, hello. A: What is your name? B: My name is Jisu. A: Thank you!'},
@@ -2736,8 +2796,9 @@ function rdKey(e){if(location.hash!=='#words')return false;
   return false}
 function renderWords(){
   W.view=W.view||'path';
-  const top=`<div class="wtop"><div class="seg" role="group" aria-label="Words view"><button data-wv="path" class="${W.view==='path'?'on':''}">🛤️ Path</button><button data-wv="sent" class="${W.view==='sent'?'on':''}">✍️ Build sentences</button><button data-wv="flash" class="${W.view==='flash'?'on':''}">🃏 Flashcards</button></div><span class="tip">${VOC.length.toLocaleString()} words · beginner to advanced</span></div>`;
-  if(W.view==='sent'){main.innerHTML=top+renderSentHome();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});main.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>startGram(b.dataset.gp));const gm=$('#gmix');if(gm)gm.onclick=()=>startGram('mix');return}
+  const top=`<div class="wtop"><div class="seg" role="group" aria-label="Words view"><button data-wv="path" class="${W.view==='path'?'on':''}">🛤️ Path</button><button data-wv="sent" class="${W.view==='sent'?'on':''}">✍️ Sentences</button><button data-wv="trans" class="${W.view==='trans'?'on':''}">📖 Read</button><button data-wv="flash" class="${W.view==='flash'?'on':''}">🃏 Cards</button></div><span class="tip">${VOC.length.toLocaleString()} words · beginner to advanced</span></div>`;
+  if(W.view==='sent'){main.innerHTML=top+renderSentHome();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});main.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>startGram(b.dataset.gp));const gm=$('#gmix');if(gm)gm.onclick=()=>startGram('mix');const gb=$('#gbd');if(gb)gb.onclick=()=>{LP=null;startBD()};return}
+  if(W.view==='trans'){main.innerHTML=(RT?'':top)+renderTrans();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;RT=null;renderWords()});bindTrans();return}
   if(W.view==='flash'||W.view==='read'){main.innerHTML=(W.view==='read'&&RD.p?'':top)+(W.view==='flash'?renderFlash():renderRead());main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});W.view==='flash'?bindFlash():bindRead();return}
   if(W.view==='path'){main.innerHTML=LP?renderPath():top+pathRoad()+`<details class="vq rdmap"><summary>Full lesson map and extra modes</summary>${renderPath()}</details>`;main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{LP=null;startPLes(b.dataset.go)});main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});bindPath();wireWb();return}
   if(W.view==='daily'){
