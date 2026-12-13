@@ -1566,6 +1566,7 @@ if(!S.gmv1){S.gmv1=1;setTimeout(()=>{try{const G=gS();G.p1.forced=1;G.p2.forced=
 if(!S.noTypeSet){S.noTypeSet=1;S.noType=true}
 if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
+if(!S.pause1){S.pause1=1;S.noNew=true}
 const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
 const needGram=()=>!!S.newCap&&!newToday()&&!((tdy().gram||0)>=1);
@@ -2156,7 +2157,7 @@ const goEn=n=>n==='집'?'home':'to '+GN[n];
 const whoEn=n=>['엄마','아빠'].includes(n)?GN[n]:GC[n]==='place'?GN[n]:'my '+GNB(n);
 const PCATS={p1:['job','thing','food'],p2:['food','drink'],p3:['ppl','animal','thing'],p4:['body'],p5:['place'],p6:['food','drink','animal'],p7:['food','drink','place'],p8:['place','ppl','thing'],p10:['food','drink','place'],p11:['food','drink','place'],p12:['food','drink']};
 function gUnlock(pid,onlyNeed){if(pid==='p9')return [];const t=today();if(!S.gwd||S.gwd.d!==t)S.gwd={d:t,n:0};S.gwu=S.gwu||[];S.gbt=S.gbt||[];KNG=null;
-  const cats=pid?PCATS[pid]||null:[...new Set(gAllowed().flatMap(p=>PCATS[p.id]||[]))],have=cats?gPool(...cats).length:99,need=have<3;if((S.gwd.n>=6||onlyNeed)&&!need)return [];
+  const cats=pid?PCATS[pid]||null:[...new Set(gAllowed().flatMap(p=>PCATS[p.id]||[]))],have=cats?gPool(...cats).length:99,need=have<3;if((S.gwd.n>=6||onlyNeed||S.noNew)&&!need)return [];
   const base=Object.keys(GC).filter(w=>!WBI[w]&&!knG().has(w)&&(!cats||cats.includes(GC[w]))),got=[];
   for(const w of base){if(got.length>=3)break;got.push(w)}
   for(const w of WB){if(got.length>=3)break;if(S.gwu.includes(w[0]))continue;if(cats&&!cats.includes(w[3]))continue;got.push(w[0])}
@@ -2848,10 +2849,14 @@ function renderPrefs(){const L=S.look||(S.look={theme:'seoul',size:1,calm:false}
    ${row('Text size',`<div class="iosseg">${[[1,'Normal'],[1.1,'Large'],[1.2,'XL']].map(z=>`<button data-sz="${z[0]}" class="${(L.size||1)===z[0]?'on':''}">${z[1]}</button>`).join('')}</div>`)}
    ${row('Calm mode<small>No confetti or moving effects</small>',`<button class="iostog ${L.calm?'on':''}" id="calm" role="switch" aria-checked="${!!L.calm}" aria-label="Calm mode"><i></i></button>`)}
   </div>
+  <p class="ioshd">Learning</p><div class="iosgrp">
+   ${row('New words and lessons<small>'+(S.noNew?'Paused: only practising what you know':'On: new words and one new lesson a day')+'</small>',`<button class="iostog ${S.noNew?'':'on'}" id="newon" role="switch" aria-checked="${!S.noNew}" aria-label="New words and lessons"><i></i></button>`)}
+  </div>
   <p class="iosft">Saved on this device.</p></section>`;
   main.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{L.style=b.dataset.st;save();applyLook();renderPrefs()});
   main.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{L.acc=b.dataset.ac;save();applyLook();renderPrefs()});
   main.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{L.size=+b.dataset.sz;save();applyLook();renderPrefs()});
+  $('#newon').onclick=()=>{S.noNew=!S.noNew;save();renderPrefs()};
   $('#calm').onclick=()=>{L.calm=!L.calm;save();applyLook();renderPrefs()};
 }
 
