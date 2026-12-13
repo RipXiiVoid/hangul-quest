@@ -2329,6 +2329,62 @@ const FTFIX={'일':'one (the number, 일 이 삼)','년':'year'};
 function ftMean(w){return ftFold(w.meaning)===ftFold(w.rom)?(FTFIX[w.glyph]||''):w.meaning}
 function ftWords(){const seen=new Set();return myWords().filter(w=>{const m=ftMean(w);if(!m)return false;const k=w.glyph+'|'+m.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
 function ftStart(){const ids=shuffle(ftWords().map(w=>w.id));FX={ids,i:0,res:[],shown:false,typed:''};location.hash='#test';render()}
+
+/* ---------- Big test: everything so far, all tap answers ---------- */
+const BTP={hg:'Reading Hangul',k2e:'Words: Korean → English',e2k:'Words: English → Korean',lis:'Listening',pat:'Sentence patterns',phr:'Phrases'};
+let BX=null;
+function btMC(right,pool,n){const o=[right];for(const x of shuffle(pool)){if(o.length>=(n||4))break;if(x&&!o.includes(x))o.push(x)}return shuffle(o)}
+function btBuild(){const Q=[];const words=[],seenG=new Set();
+  [...myWords(),...(S.gwu||[]).map(w=>{gwEntry(w);return BY['gw:'+w]})].forEach(w=>{if(!w||!w.glyph||seenG.has(w.glyph))return;const m=typeof ftMean==='function'?ftMean(w):w.meaning;if(!m)return;seenG.add(w.glyph);words.push({g:w.glyph,m:String(m).split(/[;]/)[0].trim(),id:w.id})});
+  const sents=Object.keys(S.srs||{}).map(k=>BY[k]).filter(w=>w&&isSent(w));
+  /* 1. Hangul */
+  shuffle(HTI.filter(x=>x[0]!=='A')).slice(0,8).forEach(it=>{const others=HTI.filter(x=>x[0]===it[0]&&x!==it).map(x=>x[2].split(' ')[0]);Q.push({k:'hg',ko:it[1],ans:it[2].split(' ')[0],opts:btMC(it[2].split(' ')[0],others)})});
+  /* 2+3. every word once, half each way */
+  const W=shuffle(words),allM=words.map(w=>w.m),allG=words.map(w=>w.g);
+  W.forEach((w,i)=>{if(i%2===0)Q.push({k:'k2e',ko:w.g,ans:w.m,opts:btMC(w.m,allM)});else Q.push({k:'e2k',en:w.m,ans:w.g,opts:btMC(w.g,allG)})});
+  /* 4. listening */
+  shuffle(words).slice(0,10).forEach(w=>Q.push({k:'lis',ko:w.g,ans:w.m,opts:btMC(w.m,allM)}));
+  /* 5. patterns you have done */
+  const G=gS(),pats=gAllowed().filter(p=>p.id!=='p9'&&G[p.id].seen);
+  pats.forEach(P=>{const used=new Set();for(let t=0,c=0;c<5&&t<40;t++){const x=P.make();if(used.has(x.ko))continue;used.add(x.ko);const wr=[];
+    if(x.part){const [n,o,ri]=x.part;wr.push(x.ko.replace(n+o[ri],n+o[1-ri]))}
+    if(/있어요/.test(x.ko))wr.push(x.ko.replace('있어요','없어요'));if(/없어요/.test(x.ko))wr.push(x.ko.replace('없어요','있어요'));
+    if(/이에요/.test(x.ko)&&!x.part)wr.push(x.ko.replace('이에요','예요'));
+    for(let k=0;k<8&&wr.length<3;k++){const y=P.make();if(y.ko!==x.ko&&y.en!==x.en)wr.push(y.ko)}
+    Q.push({k:'pat',en:x.en,ans:x.ko,opts:btMC(x.ko,wr),pat:P.name});c++}});
+  /* 6. phrases */
+  const sm=sents.map(w=>w.meaning);shuffle(sents).slice(0,12).forEach(w=>Q.push({k:'phr',ko:w.glyph,ans:w.meaning,opts:btMC(w.meaning,sm)}));
+  return Q}
+function btStart(){BX={q:btBuild(),i:0,res:[]};location.hash='#btest';render()}
+function btAns(o){const q=BX.q[BX.i];if(BX.res[BX.i])return;BX.res[BX.i]={ok:o===q.ans,pick:o};if(BX.res[BX.i].ok)try{sfx&&sfx('ok')}catch(e){}renderBTest();if(BX.res[BX.i].ok)setTimeout(()=>{if(BX&&BX.res[BX.i]&&location.hash==='#btest'){BX.i++;renderBTest()}},700)}
+function renderBTest(){if(!BX){const last=(S.btests||[]).slice(-1)[0];
+  main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><p class="label">Big test</p><h2 style="margin:6px 0">🏁 Everything so far</h2>
+  <p class="sub">Hangul, every one of your words both ways, listening, the sentence patterns you have done, and your phrases. All tap answers, no typing. About ${btBuild().length} questions, around 20 to 25 minutes.</p>
+  ${last?`<p class="tip">Last time: <b>${last.score}/${last.n}</b> (${Math.round(last.score/last.n*100)}%) on ${esc(last.d)}</p>`:''}
+  <button class="btn" id="btgo" style="margin-top:12px;min-width:220px">Start the big test</button></section>`;$('#btgo').onclick=btStart;return}
+  if(BX.i>=BX.q.length){const ok=BX.res.filter(r=>r&&r.ok).length,n=BX.q.length,pct=Math.round(ok/n*100);const part={};
+   BX.q.forEach((q,i)=>{part[q.k]=part[q.k]||[0,0];part[q.k][1]++;if(BX.res[i]&&BX.res[i].ok)part[q.k][0]++});
+   const miss=BX.q.map((q,i)=>[q,BX.res[i]]).filter(([q,r])=>!r||!r.ok);
+   if(!BX.saved){BX.saved=1;(S.btests=S.btests||[]).push({d:today(),score:ok,n,part,miss:miss.map(([q,r])=>(q.ko||q.en)+' → '+q.ans+' (you: '+(r?r.pick:'-')+')')});save()}
+   main.innerHTML=`<section class="panel" style="max-width:720px;margin:0 auto;text-align:center"><p class="label">Big test: result</p><div style="font:800 64px/1 var(--f-display);margin:10px 0">${ok}<span style="font-size:30px;color:var(--muted)">/${n}</span></div>
+   <h2 style="margin:4px 0">${pct>=90?'Excellent, ready to move on 🏆':pct>=80?'Strong 💪':pct>=65?'Good, a few gaps 👍':'Needs more review 📚'}</h2><p class="sub">${pct}% correct</p>
+   <div class="ftmiss" style="margin-top:14px">${Object.keys(BTP).filter(k=>part[k]).map(k=>`<div class="ftm"><b style="font-size:22px">${part[k][0]}/${part[k][1]}</b><i>${BTP[k]}</i></div>`).join('')}</div>
+   ${miss.length?`<p class="label" style="margin-top:18px">Missed (${miss.length})</p><div class="ftmiss">${miss.map(([q,r])=>`<div class="ftm"><b>${esc(q.ko||q.en)}</b><span>${esc(q.ans)}</span><em>you: ${esc(r?r.pick:'(skipped)')}</em></div>`).join('')}</div>`:'<p class="tip">Not a single miss. 🔥</p>'}
+   <div class="row" style="justify-content:center;gap:10px;margin-top:16px"><a class="btn" href="#home">Home</a><button class="btn ghost" id="btagain">Take it again</button></div></section>`;
+   $('#btagain').onclick=btStart;return}
+  const q=BX.q[BX.i],r=BX.res[BX.i],ko=q.k==='e2k'||q.k==='pat';
+  const prompt=q.k==='lis'?`<button class="btn" id="btplay" style="font-size:22px;padding:18px 28px">🔊 Play again</button>`:q.ko?`<div class="ko" style="font-size:clamp(34px,9vw,64px);line-height:1.2;margin:6px 0 4px">${esc(q.ko)}</div>`:`<div style="font:700 clamp(22px,6vw,34px)/1.25 var(--f-body);margin:6px 0 4px">${esc(q.en)}</div>`;
+  const ask={hg:'How does it sound?',k2e:'What does it mean?',e2k:'Which is the Korean?',lis:'What did you hear?',pat:'Pick the correct Korean sentence',phr:'What does it mean?'}[q.k];
+  main.innerHTML=`<section class="panel" style="max-width:640px;margin:0 auto;text-align:center"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost small" id="btquit">✕</button><span class="sub" style="margin:0">${BX.i+1} / ${BX.q.length} · ✅ ${BX.res.filter(x=>x&&x.ok).length}</span></div>
+  <div class="lprog" style="margin:10px 0 14px"><i style="width:${BX.i/BX.q.length*100}%"></i></div>
+  <p class="label">${BTP[q.k]}${q.pat?' · '+esc(q.pat):''}</p>${prompt}<p class="sub" style="margin:4px 0 14px">${ask}</p>
+  <div class="btopts" style="display:grid;gap:10px">${q.opts.map((o,i)=>{const st=r?(o===q.ans?'border-color:var(--jade);background:rgba(52,196,162,.18)':o===r.pick?'border-color:var(--verm);background:rgba(240,88,63,.16)':'opacity:.55'):'';return `<button class="btn ghost bto" data-i="${i}" style="justify-content:center;text-align:center;white-space:normal;min-height:54px;font-size:${ko?'20px':'17px'};${st}" ${r?'disabled':''}><span class="${ko?'ko':''}">${esc(o)}</span></button>`}).join('')}</div>
+  ${r&&!r.ok?`<div class="lfb bad" style="margin-top:12px">Answer: <b class="${ko?'ko':''}">${esc(q.ans)}</b>${q.ko&&q.k!=='hg'?'':''}</div><button class="btn" id="btnext" style="margin-top:12px;min-width:200px">Next ↵</button>`:''}</section>`;
+  main.querySelectorAll('.bto').forEach(b=>b.onclick=()=>btAns(q.opts[+b.dataset.i]));
+  $('#btquit').onclick=()=>{BX.i=BX.q.length;renderBTest()};
+  const nx=$('#btnext');if(nx)nx.onclick=()=>{BX.i++;renderBTest()};
+  if(q.k==='lis'){const pl=()=>{try{speak(q.ko)}catch(e){}};$('#btplay').onclick=pl;if(!r)pl()}else if(r&&q.ko&&q.k!=='hg'){try{speak(q.ko)}catch(e){}}}
+document.addEventListener('keydown',e=>{if(location.hash!=='#btest'||!BX||BX.i>=BX.q.length)return;const r=BX.res[BX.i];if(r&&e.key==='Enter'){e.preventDefault();e.stopPropagation();BX.i++;renderBTest();return}if(!r&&/^[1-4]$/.test(e.key)){const q=BX.q[BX.i];const o=q.opts[+e.key-1];if(o){e.preventDefault();e.stopPropagation();btAns(o)}}},true);
 /* ---------- Hangul reading test ---------- */
 const HTI=[
  ['A','ㄱ','g k gi giyeok kiyeok'],['A','ㄹ','r l rieul'],['A','ㅈ','j jieut'],['A','ㅊ','ch chieut'],['A','ㅓ','eo'],['A','ㅡ','eu'],['A','ㅐ','ae'],['A','ㅕ','yeo'],['A','ㅍ','p pieup'],['A','ㅎ','h hieut'],
@@ -2413,6 +2469,7 @@ function renderHome(){const st=streak(),[sw,tw]=solidCount(),pct=tw?Math.round(s
   $('#vqflash').onclick=()=>{W.view='flash';LP=null;if(location.hash!=='#words')location.hash='words';else renderWords()};}
 function renderChal(){const ft=(S.tests||[]).slice(-1)[0],ht=(S.htests||[]).slice(-1)[0],G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));
   main.innerHTML=`<section class="home vq vqpage"><div class="vqqh"><h2>Challenges</h2></div>
+  <a href="#btest" class="vqc vqrow" onclick="BX=null"><span class="vqemo">🏁</span><div><b>Big test</b><span>Everything so far: Hangul, words, listening, patterns, phrases.</span></div><em>${(S.btests||[]).length?`${S.btests.slice(-1)[0].score}/${S.btests.slice(-1)[0].n}`:'Start'}</em></a>
   <a href="#test" class="vqc vqrow" onclick="FX=null"><span class="vqemo">📝</span><div><b>Final test</b><span>All ${ftWords().length} of your words. Type how they sound.</span></div><em>${ft?`${ft.score}/${ft.n}`:'Start'}</em></a>
   <a href="#htest" class="vqc vqrow" onclick="HX=null"><span class="vqemo">🔤</span><div><b>Hangul test</b><span>30 letters, syllables and new words.</span></div><em>${ht?`${ht.score}/${ht.n}`:'Start'}</em></a>
   <button class="vqc vqrow" id="chpat"><span class="vqemo">✍️</span><div><b>Pattern challenge</b><span>${nx?`${esc(nx.name)}: ${gProg(G[nx.id])}`:'All patterns mastered!'}</span></div><em>${GPAT.filter(p=>gDone(G[p.id])).length}/${GPAT.length}</em></button>
@@ -3081,7 +3138,7 @@ function render(){
   renderStats();
   if(v==='practice'){if(P){P.i>=P.n?renderSummary():(P.q&&!P.done?renderQuiz():nextQ())}else renderSetup()}
   else{if(v!=='practice')P=null;
-    document.body.dataset.v=v;if(v!=='listen')lsStop();if(v==='home')renderHome();else if(v==='listen')renderListen();else if(v==='test')renderTest();else if(v==='htest')renderHTest();else if(v==='chal')renderChal();else if(v==='rapid')renderRapid();else if(v==='journey')renderJourney();else if(v==='focus'){FT='weak';renderFocus()}else if(v==='bottom'){FT='batchim';renderFocus()}else if(v==='mix'){renderMix()}else if(v==='prefs')renderPrefs();else if(v==='topik')renderTopik();else if(v==='words')renderWords();else if(v==='speak')renderSpeak();else if(v==='mistakes')renderMistakes();else if(v==='progress')renderProgress();else renderLearn();}
+    document.body.dataset.v=v;if(v!=='listen')lsStop();if(v==='home')renderHome();else if(v==='listen')renderListen();else if(v==='test')renderTest();else if(v==='htest')renderHTest();else if(v==='btest')renderBTest();else if(v==='chal')renderChal();else if(v==='rapid')renderRapid();else if(v==='journey')renderJourney();else if(v==='focus'){FT='weak';renderFocus()}else if(v==='bottom'){FT='batchim';renderFocus()}else if(v==='mix'){renderMix()}else if(v==='prefs')renderPrefs();else if(v==='topik')renderTopik();else if(v==='words')renderWords();else if(v==='speak')renderSpeak();else if(v==='mistakes')renderMistakes();else if(v==='progress')renderProgress();else renderLearn();}
   scrollTo(0,0);
 }
 addEventListener('hashchange',render);
