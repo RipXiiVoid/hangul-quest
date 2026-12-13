@@ -2106,11 +2106,12 @@ function buildAuto(){const kw=myWords(),pool=n=>shuffle(kw).slice(0,n),R=rcS(),r
   kw.filter(w=>sr[w.id]&&sr[w.id].due<=t&&!rc.includes(w.id)).sort((a,b)=>(sr[a.id].iv||0)-(sr[b.id].iv||0)).slice(0,6).forEach(w=>dq.push({...exAny(w,null),src:'d'}));
   const I=inS(),set=inSet();if(set.some(w=>(I.st[w.id]||0)<INGOAL)){const save=LP;LP={ex:[]};for(let k=0;k<4;k++){const e=introNext();LP.ex.push(e);iq.push({...e,src:'i'})}LP=save}
   const out=[];while(rq.length||dq.length||iq.length){if(iq.length)out.push(iq.shift());if(rq.length)out.push(rq.shift());if(dq.length)out.push(dq.shift());if(rq.length)out.push(rq.shift());if(dq.length)out.push(dq.shift())}
-  {const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]))||rnd(GPAT),seen=GPAT.filter(p=>G[p.id].seen),add=[];
-   if(!G[nx.id].seen)add.push({t:'gteach',id:'gt:'+nx.id,pid:nx.id},{...gEx(nx.id,0),src:'g'},{...gEx(nx.id,1),src:'g'});
+  {const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]))||rnd(GPAT),al=gAllowed(),seen=al.filter(p=>G[p.id].seen),add=[];KNG=null;
+   {const nw=gUnlock(nx.id,1);if(nw.length){GFOC=nw;save();nw.forEach(w=>add.push({t:'teach',id:'gw:'+w}))}}
+   if(!G[nx.id].seen){add.unshift({t:'gteach',id:'gt:'+nx.id,pid:nx.id});add.push({...gEx(nx.id,0),src:'g'},{...gEx(nx.id,1),src:'g'})}
    else{add.push({...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2))),src:'g'},{...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2)+1)),src:'g'});if(seen.length>1)add.push({...gEx(rnd(seen).id,Math.floor(Math.random()*3)),src:'g'})}
    {const mp=[...new Set([nx.id,...seen.map(p=>p.id)])].filter(id=>G[id].seen||id===nx.id);const ph=G.p9&&G.p9.seen&&!gDone(G.p9)?['p9']:[];const m=gMatch(ph.length?ph.concat(mp.slice(0,1)):mp.slice(-3));if(m)add.push(m)}
-   out.splice(Math.min(out.length,2),0,...add.slice(0,1));add.slice(1).forEach((x,q)=>out.splice(Math.min(out.length,5+q*4),0,x))}
+   const lead=Math.max(1,add.findIndex(x=>x.t!=='teach'&&x.t!=='gteach'));out.splice(Math.min(out.length,2),0,...add.slice(0,lead));add.slice(lead).forEach((x,q)=>out.splice(Math.min(out.length,5+q*4),0,x))}
   if(out.length<4&&kw.length>=4)shuffle(kw).slice(0,6).forEach(w=>out.push({...exAny(w,null),src:'x'}));
   return out.length?out:null}
 function autoAfter(e,ok,idk){if(!e.src)return;LP.aseen=LP.aseen||new Set();const key=e.src+e.id;if(LP.aseen.has(key))return;LP.aseen.add(key);const good=ok&&!idk;
@@ -2141,7 +2142,12 @@ const WB=[
  ['노트북','noteubuk','a laptop','thing'],['자전거','jajeongeo','a bike','thing'],['약국','yakguk','the pharmacy','place'],['선물','seonmul','a present','thing'],['과일','gwail','fruit','food'],['안경','angyeong','glasses','thing']];
 const WBI={};WB.forEach(w=>{WBI[w[0]]=w;GN[w[0]]=w[2];GC[w[0]]=w[3]});
 const PL={사과:'apples',계란:'eggs',바나나:'bananas',딸기:'strawberries',강아지:'puppies',고양이:'cats',개:'dogs',토끼:'rabbits',책:'books',과자:'snacks',케이크:'cake'};
-const gUnl=w=>!WBI[w]||(S.gwu||[]).includes(w);
+const GROM={역:['yeok','the station'],가게:['gage','the shop']};
+let KNG=null;const knG=()=>{if(!KNG){KNG=new Set(myWords().map(w=>w.glyph));(S.gbt||[]).forEach(w=>KNG.add(w))}return KNG};
+const gUnl=w=>WBI[w]?(S.gwu||[]).includes(w):knG().has(w);
+const gAllowed=()=>{const G=gS(),i=GPAT.findIndex(p=>!gDone(G[p.id]));return i<0?GPAT:GPAT.slice(0,i+1)};
+function gwEntry(w){if(BY['gw:'+w])return;const x=WBI[w];let rom=x?x[1]:'',mean=x?x[2]:(GN[w]||'');if(!x){const b=Object.values(BY).find(v=>v&&v.glyph===w&&v.rom);if(b)rom=b.rom;else if(GROM[w])rom=GROM[w][0]}
+  BY['gw:'+w]={id:'gw:'+w,stage:'gram',pos:'noun',glyph:w,rom,meaning:mean,lvl:0,ex:'',pron:w,emo:''}}
 const gPool=(...cats)=>Object.keys(GC).filter(w=>cats.includes(GC[w])&&gUnl(w));
 let GFOC=[];
 const pk=pool=>{const f=pool.filter(x=>GFOC.includes(x));return f.length&&Math.random()<.5?rnd(f):rnd(pool)};
@@ -2149,11 +2155,14 @@ const likeEn=n=>PL[n]||GNB(n),capS=t=>t[0].toUpperCase()+t.slice(1);
 const goEn=n=>n==='집'?'home':'to '+GN[n];
 const whoEn=n=>['엄마','아빠'].includes(n)?GN[n]:GC[n]==='place'?GN[n]:'my '+GNB(n);
 const PCATS={p1:['job','thing','food'],p2:['food','drink'],p3:['ppl','animal','thing'],p4:['body'],p5:['place'],p6:['food','drink','animal'],p7:['food','drink','place'],p8:['place','ppl','thing'],p10:['food','drink','place'],p11:['food','drink','place'],p12:['food','drink']};
-function gUnlock(pid){if(pid==='p9')return [];const t=today();if(!S.gwd||S.gwd.d!==t)S.gwd={d:t,n:0};S.gwu=S.gwu||[];if(S.gwd.n>=6)return [];
-  const cats=PCATS[pid]||null,got=[];for(const w of WB){if(got.length>=3)break;if(S.gwu.includes(w[0]))continue;if(cats&&!cats.includes(w[3]))continue;got.push(w[0])}
-  got.forEach(w=>S.gwu.push(w));S.gwd.n+=got.length;got.forEach(w=>{const x=WBI[w];BY['gw:'+w]={id:'gw:'+w,stage:'gram',pos:'noun',glyph:w,rom:x[1],meaning:x[2],lvl:0,ex:'',pron:w,emo:''}});return got}
+function gUnlock(pid,onlyNeed){if(pid==='p9')return [];const t=today();if(!S.gwd||S.gwd.d!==t)S.gwd={d:t,n:0};S.gwu=S.gwu||[];S.gbt=S.gbt||[];KNG=null;
+  const cats=pid?PCATS[pid]||null:[...new Set(gAllowed().flatMap(p=>PCATS[p.id]||[]))],have=cats?gPool(...cats).length:99,need=have<3;if((S.gwd.n>=6||onlyNeed)&&!need)return [];
+  const base=Object.keys(GC).filter(w=>!WBI[w]&&!knG().has(w)&&(!cats||cats.includes(GC[w]))),got=[];
+  for(const w of base){if(got.length>=3)break;got.push(w)}
+  for(const w of WB){if(got.length>=3)break;if(S.gwu.includes(w[0]))continue;if(cats&&!cats.includes(w[3]))continue;got.push(w[0])}
+  got.forEach(w=>{if(WBI[w])S.gwu.push(w);else S.gbt.push(w);gwEntry(w)});S.gwd.n+=got.length;KNG=null;return got}
 const iP=(n,opts,suf)=>[n,opts,bat(n)?0:1,'',suf];
-setTimeout(()=>{(S.gwu||[]).forEach(w=>{const x=WBI[w];if(x&&!BY['gw:'+w])BY['gw:'+w]={id:'gw:'+w,stage:'gram',pos:'noun',glyph:w,rom:x[1],meaning:x[2],lvl:0,ex:'',pron:w,emo:''}})},0);
+setTimeout(()=>{[...(S.gwu||[]),...(S.gbt||[])].forEach(gwEntry)},0);
 const GPHR=[{ko:'네, 감사합니다.',en:'Yes, thank you.'},{ko:'아니요, 괜찮아요.',en:'No, it’s okay. / No thanks.'},{ko:'정말 미안해요.',en:'I’m really sorry.'},{ko:'잠깐만 기다려 주세요.',en:'Please wait a moment.'},{ko:'이거 얼마예요?',en:'How much is this?'},{ko:'정말 맛있어요.',en:'It’s really delicious.'},{ko:'너무 재미있어요.',en:'It’s so fun.'},{ko:'잘 모르겠어요.',en:'I’m not sure. / I don’t really know.'},{ko:'네, 알겠어요.',en:'Yes, got it.'},{ko:'진짜요? 대박!',en:'Really? Awesome!'},{ko:'배가 불러요.',en:'I’m full.'},{ko:'너무 졸려요.',en:'I’m so sleepy.'},{ko:'같이 가요!',en:'Let’s go together!'},{ko:'다음에 봐요.',en:'See you next time.'},{ko:'다시 말해 주세요.',en:'Please say it again.'},{ko:'천천히 말해 주세요.',en:'Please speak slowly.'}];
 const GPAT=[
  {id:'p1',name:'I am… / This is…',emo:'🙋',f:'N + 이에요 / 예요',rule:'If the word ends with a bottom letter (받침), add <b>이에요</b>. If it ends with a vowel, add <b>예요</b>.',ex:[['저는 학생이에요.','I am a student. (학생 ends in ㅇ → 이에요)'],['이거 커피예요.','This is coffee. (커피 ends in a vowel → 예요)']],
@@ -2167,11 +2176,11 @@ const GPAT=[
  {id:'p5',name:'I’m going to…',emo:'🚶',f:'N + 에 가요',rule:'Put <b>에</b> (to) on the place, then <b>가요</b> (I go). 에 never changes!',ex:[['학교에 가요.','I’m going to school.'],['집에 가요.','I’m going home.']],
   make(){const n=pk(gPool('place'));return {ko:n+'에 가요.',en:'I’m going '+goEn(n)+'.',n}}},
  {id:'p6',name:'I eat / drink / like…',emo:'😋',f:'N + 을 / 를 + 먹어요 / 마셔요 / 좋아해요',rule:'The thing you eat/drink/like gets <b>을</b> (after a bottom letter) or <b>를</b> (after a vowel). Then 먹어요 (eat), 마셔요 (drink) or 좋아해요 (like).',ex:[['밥을 먹어요.','I eat rice.'],['커피를 좋아해요.','I like coffee.']],
-  make(){const r=Math.random();if(r<.35){const n=pk(gPool('food'));return {ko:eulL(n)+' 먹어요.',en:'I eat '+GN[n]+'.',n,part:iP(n,['을','를'],' 먹어요.')}}if(r<.6){const n=pk(gPool('drink'));return {ko:eulL(n)+' 마셔요.',en:'I drink '+GNB(n)+'.',n,part:iP(n,['을','를'],' 마셔요.')}}const n=pk(gPool('food','drink','animal').concat(['한국','학교']));return {ko:eulL(n)+' 좋아해요.',en:'I like '+likeEn(n)+'.',n,part:iP(n,['을','를'],' 좋아해요.')}}},
+  make(){const r=Math.random();if(r<.35){const n=pk(gPool('food'));return {ko:eulL(n)+' 먹어요.',en:'I eat '+GN[n]+'.',n,part:iP(n,['을','를'],' 먹어요.')}}if(r<.6){const n=pk(gPool('drink'));return {ko:eulL(n)+' 마셔요.',en:'I drink '+GNB(n)+'.',n,part:iP(n,['을','를'],' 마셔요.')}}const n=pk(gPool('food','drink','animal').concat(['한국','학교'].filter(gUnl)));return {ko:eulL(n)+' 좋아해요.',en:'I like '+likeEn(n)+'.',n,part:iP(n,['을','를'],' 좋아해요.')}}},
  {id:'p7',name:'I want to…',emo:'✨',f:'V + 고 싶어요',rule:'Take the verb, drop 요-ending, add <b>고 싶어요</b> (want to). 먹다 → 먹<b>고 싶어요</b>, 가다 → 가<b>고 싶어요</b>. The thing still gets 을/를, the place still gets 에.',ex:[['밥을 먹고 싶어요.','I want to eat rice.'],['한국에 가고 싶어요.','I want to go to Korea.']],
   make(){const r=Math.random();if(r<.35){const n=pk(gPool('food'));return {ko:eulL(n)+' 먹고 싶어요.',en:'I want to eat '+GN[n]+'.',n,part:iP(n,['을','를'],' 먹고 싶어요.')}}if(r<.55){const n=pk(gPool('drink'));return {ko:eulL(n)+' 마시고 싶어요.',en:'I want to drink '+GNB(n)+'.',n,part:iP(n,['을','를'],' 마시고 싶어요.')}}if(r<.85){const n=pk(gPool('place').filter(x=>!['화장실','역'].includes(x)));return {ko:n+'에 가고 싶어요.',en:'I want to go '+goEn(n)+'.',n}}return rnd([{ko:'한국어를 공부하고 싶어요.',en:'I want to study Korean.',n:'한국어'},{ko:'자고 싶어요.',en:'I want to sleep.',n:'자다'},{ko:'의사가 되고 싶어요.',en:'I want to become a doctor.',n:'의사'}])}},
  {id:'p8',name:'Where is…?',emo:'📍',f:'N + 이 / 가 + 어디예요?',rule:'Bottom letter → <b>이</b>, vowel → <b>가</b>, then <b>어디예요?</b> (where is it?). Your voice goes up at the end, like a question.',ex:[['화장실이 어디예요?','Where is the toilet?'],['엄마가 어디예요?','Where is Mum?']],
-  make(){const n=pk(gPool('place','ppl','thing','animal').filter(x=>!['집','한국','영국','서울'].includes(x)).concat(['화장실']));return {ko:iGa(n)+' 어디예요?',en:'Where is '+whoEn(n)+'?',n,part:iP(n,['이','가'],' 어디예요?')}}},
+  make(){const n=pk(gPool('place','ppl','thing','animal').filter(x=>!['집','한국','영국','서울'].includes(x)).concat(['화장실'].filter(gUnl)));return {ko:iGa(n)+' 어디예요?',en:'Where is '+whoEn(n)+'?',n,part:iP(n,['이','가'],' 어디예요?')}}},
  {id:'p9',name:'Everyday phrases',emo:'💬',f:'Ready-made phrases',rule:'These come up in <b>every</b> conversation. No grammar to work out: learn them as whole chunks, like one long word.',get ex(){return GPHR.map(x=>[x.ko,x.en])},
   make(){return rnd(GPHR)}},
  {id:'p10',name:'I don’t…',emo:'🙅',f:'안 + V',rule:'Put <b>안</b> (not) right before the verb. 먹어요 → <b>안</b> 먹어요 (I don’t eat). Everything else stays the same.',ex:[['고기를 안 먹어요.','I don’t eat meat.'],['학교에 안 가요.','I’m not going to school.']],
@@ -2214,7 +2223,7 @@ function gBreak(ko,en){const g=gGloss(ko);if(!g.length||g.every(x=>x[1]==='…')
 function gS(){S.gram=S.gram||{};GPAT.forEach(p=>{S.gram[p.id]=S.gram[p.id]||{st:0,best:0,n:0,seen:0}});return S.gram}
 function gItem(s,pid){const id='gs:'+s.ko;if(!BY[id])BY[id]={id,stage:'gram',pos:'gsent',glyph:s.ko,rom:'',meaning:s.en,lvl:0,ex:'',pron:s.ko,emo:''};BY[id].pid=pid;BY[id].part=s.part;return BY[id]}
 function gTiles(s){const toks=s.ko.split(' '),extra=[];if(s.part){const [n,opts,ri]=s.part,tok=toks.find(t=>t.startsWith(n+opts[ri]));if(tok)extra.push(tok.replace(n+opts[ri],n+opts[1-ri]))}
-  const others=GPAT.flatMap(p=>[p.make(),p.make()]).flatMap(x=>x.ko.split(' ')).filter(x=>!toks.includes(x));extra.push(...shuffle(others).slice(0,2));return shuffle([...toks,...[...new Set(extra)].filter(x=>!toks.includes(x)).slice(0,3)])}
+  const others=gAllowed().flatMap(p=>{try{return [p.make(),p.make()]}catch(e){return []}}).flatMap(x=>x.ko.split(' ')).filter(x=>!toks.includes(x));extra.push(...shuffle(others).slice(0,2));return shuffle([...toks,...[...new Set(extra)].filter(x=>!toks.includes(x)).slice(0,3)])}
 function gEx(pid,stage){const P=GPAT.find(p=>p.id===pid),s=P.make(),it=gItem(s,pid);
   const kinds=s.part?['gpart','gorder','gwrite']:['gorder','gorder','gwrite'];const k=kinds[Math.min(stage,2)];
   if(k==='gpart')return {t:'gpart',id:it.id,pid};
@@ -2224,7 +2233,7 @@ function gEx(pid,stage){const P=GPAT.find(p=>p.id===pid),s=P.make(),it=gItem(s,p
 function gMatch(pids,n){n=n||4;const ko=new Set(),en=new Set(),ids=[];const pool=[];pids.forEach(pid=>{const P=GPAT.find(p=>p.id===pid);for(let k=0;k<12;k++)pool.push([P.make(),pid])});
   for(const [x,pid] of shuffle(pool)){const m=shortM(x.en);if(ko.has(x.ko)||en.has(m))continue;ko.add(x.ko);en.add(m);ids.push(gItem(x,pid).id);if(ids.length>=n)break}
   if(ids.length<3)return null;const L=shuffle(ids.slice());let R=shuffle(ids.slice());for(let k=0;k<9&&R.join()===L.join();k++)R=shuffle(ids.slice());return {t:'match',ids,L,R,src:'g',gm:1}}
-function buildGram(pid){const G=gS(),ex=[],pids=pid==='mix'?GPAT.filter(p=>G[p.id].seen).map(p=>p.id):[pid];if(!pids.length)return null;
+function buildGram(pid){const G=gS(),ex=[],pids=pid==='mix'?gAllowed().filter(p=>G[p.id].seen).map(p=>p.id):[pid];KNG=null;if(!pids.length)return null;
   pids.forEach(id=>{if(!G[id].seen)ex.push({t:'gteach',id:'gt:'+id,pid:id})});
   {const nw=gUnlock(pid==='mix'?null:pid);GFOC=nw.length?nw:(S.gwu||[]).slice(-6);nw.forEach(w=>ex.push({t:'teach',id:'gw:'+w}));if(nw.length)save()}
   {const m=gMatch(pids);if(m)ex.push(m)}
