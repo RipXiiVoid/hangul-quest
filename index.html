@@ -921,6 +921,24 @@ html,body{background-color:#0c0a1f}
 :root[data-hq="seoul"] :is(.bar,.lprog){background:rgba(255,255,255,.1)!important}:root[data-hq="seoul"] :is(.bar,.lprog) i{background:linear-gradient(90deg,#9a8cff,#7563f0)!important}
 :root[data-hq="seoul"] .pnb{background:linear-gradient(150deg,#7c6af2,#5442cf)!important;border-color:rgba(196,181,253,.5)!important;box-shadow:0 0 18px rgba(139,124,246,.45)!important;color:#fff!important}
 :root[data-hq="seoul"] :is(.gear,#prefsBtn,header .ib,header button){background:rgba(139,124,246,.22)!important;border:1px solid rgba(196,181,253,.25)!important}
+
+.road{gap:10px}.rdsub{color:#bdb5e6;font-size:13px}
+.rdl{list-style:none;margin:0;padding:0;position:relative}
+.rdl:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:linear-gradient(#8b7cf6,rgba(139,124,246,.15))}
+.rd{position:relative;display:flex;gap:14px;padding:0 0 14px}
+.rdot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;z-index:1;background:#1d1940;border:2px solid rgba(196,181,253,.35);color:#fff}
+.rd.ok .rdot{background:#8b7cf6;border-color:#8b7cf6}.rd.cur .rdot{background:#2a1f55;border-color:#c4b5fd;box-shadow:0 0 16px rgba(139,124,246,.6)}.rd.next .rdot{opacity:.75}
+.rdc{flex:1;min-width:0;padding:14px 16px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(196,181,253,.2)}
+.rd.ok .rdc{opacity:.8}.rd.cur .rdc{border-color:rgba(196,181,253,.55);box-shadow:0 0 0 1px rgba(167,139,250,.2),0 10px 30px rgba(110,90,240,.25)}
+.rdc b{display:block;font-size:17px;color:#fff}.rdc p{margin:3px 0 0;font-size:14px;color:#c9c2ea}
+.rdb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.rdn{font-size:13px;color:#c9c2ea}
+.rdp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.rdp li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.rdp li>span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:#cfc8ee}
+.rdp li.ok>span{background:#8b7cf6;color:#fff}.rdp li.cur{background:rgba(139,124,246,.16);border:1px solid rgba(196,181,253,.45)}.rdp li.cur>span{background:#c4b5fd;color:#1a1240}
+.rdp li.lock{opacity:.5}.rdp li>div{flex:1;min-width:0}.rdp b{font-size:14px!important;font-weight:600}.rdp small{display:block;font-size:12px;color:#c9c2ea;margin-top:2px}
+.rdmap{margin-top:8px}.rdmap summary{cursor:pointer;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(196,181,253,.18);color:#d8d2ff;font-weight:600}
+.rdmap[open] summary{margin-bottom:10px}
 </style>
  <link rel="stylesheet" href="hangul-quest-glass%20(1).css">
 </head>
@@ -935,7 +953,7 @@ html,body{background-color:#0c0a1f}
     <div class="stats" id="stats"></div><a href="#prefs" class="ngear" title="Settings" aria-label="Settings">⚙️</a>
     <nav id="snav"><a href="#home" data-v="home"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg><span>Home</span></a><a href="#words" data-v="words" id="snpath"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 11.3 6v14C8.5 18.6 5.5 18.6 3 19.5zM21 5.5C18.5 4.5 15.5 4.5 12.7 6v14c2.8-1.4 5.8-1.4 8.3-.5z"/></svg><span>Learn</span></a><a href="#chal" data-v="chal"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 12v4M8 20h8M9 16h6v4H9z"/></svg><span>Challenges</span></a><a href="#progress" data-v="progress"><svg class="hqi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profile</span></a></nav>
     <nav id="nav">
-      <div class="ng"><a href="#journey" data-v="journey">Journey</a><a href="#learn" data-v="learn">Letters</a><a href="#bottom" data-v="bottom">받침</a><a href="#mistakes" data-v="mistakes">Mistakes</a><a href="#topik" data-v="topik">TOPIK</a></div>
+      <div class="ng"><a href="#journey" data-v="journey">Journey</a><a href="#mistakes" data-v="mistakes">Mistakes</a></div>
     </nav>
   </header>
   <main id="main"></main>
@@ -1476,13 +1494,15 @@ function awayInfo(){const t=today(),ks=Object.keys(S.days||{}).filter(k=>k<t&&S.
 /* ---------- TODAY COACH ---------- */
 if(!S.noNewSet){S.noNewSet=1;S.noNew=true}
 if(!S.introDone){S.introDone=1;setTimeout(()=>{try{const p=pathS(),sr=srs(),t=dayNum();['u0','u1'].forEach(k=>{if(!(p[k]>0))p[k]=1;lesWords(k).forEach(w=>{if(!sr[w.id])sr[w.id]={iv:7,due:t+3,n:3}})});save()}catch(e){}},0)}
+if(!S.gmv1){S.gmv1=1;setTimeout(()=>{try{const G=gS();G.p1.forced=1;G.p2.forced=1;save();if(typeof render==='function')render()}catch(e){}},0)}
 if(!S.noTypeSet){S.noTypeSet=1;S.noType=true}
 if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
 const needGram=()=>!!S.newCap&&!newToday()&&!((tdy().gram||0)>=1);
-const nextPat=()=>{const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);return nx?nx.id:'mix'};
+const GM_RUN=8,GM_MIN=30,gDone=g=>!!g&&(g.forced||g.best>=GM_RUN&&g.n>=GM_MIN),gProg=g=>`best ${Math.min(g.best,GM_RUN)}/${GM_RUN} in a row · ${Math.min(g.n,GM_MIN)}/${GM_MIN} sentences`;
+const nextPat=()=>{const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));return nx?nx.id:'mix'};
 const noNewBanner=()=>!NONEW()&&S.newCap?`<div class="panel nonew">🌱 <b>New words are back on: 1 new lesson a day.</b> ${newToday()?'Today\'s new lesson is done ✓. The next one unlocks tomorrow.':needGram()?'🔒 Do one ✍️ Make sentences round first, then today\'s new lesson unlocks.':'Today\'s new lesson is ready.'}</div>`:NONEW()?`<div class="panel nonew">🔒 <b>New words are paused.</b> You're practising the words you already have until they're solid. (Ask Claude to switch new words back on.)</div>`:'';
 function tdy(){const t=today();if(!S.td||S.td.day!==t){let d0=0,r0=0;try{d0=vocabStats().due;r0=rcReady().length}catch(e){}S.td={day:t,rc:0,rev:0,intro:0,les:0,mem:0,due0:d0,rc0:r0}}return S.td}
 function coachPlan(){const T=tdy(),due=vocabStats().due,rcN=rcReady().length,I=inS(),set=inSet(),solid=set.filter(w=>(I.st[w.id]||0)>=INGOAL).length,cur=curLesson(),steps=[];
@@ -1490,7 +1510,7 @@ function coachPlan(){const T=tdy(),due=vocabStats().due,rcN=rcReady().length,I=i
   if(T.due0||T.rev){const tg=Math.min(30,T.due0||30);steps.push({id:'c2',done:T.rev>=tg||due===0,ic:'📅',t:'Daily reviews',d:`${due} due. Do at least ${tg} today (${Math.min(T.rev,tg)}/${tg}).`,btn:'Reviews'})}
   if(!S.introDone&&solid<set.length){const tw=set.filter(w=>I.taught[w.id]).sort((a,b)=>(I.st[a.id]||0)-(I.st[b.id]||0))[0];
     steps.push({id:'c3',done:T.intro>=20,ic:'🙋',t:'Intro drill',d:`${solid}/${set.length} sentences solid.${tw?` Focus: <b class="ko">${esc(tw.glyph)}</b>`:''} (${Math.min(T.intro,20)}/20 answers)`,btn:'Drill'})}
-  {const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);steps.push({id:'c6',done:(T.gram||0)>=1,ic:'✍️',t:'Make sentences',d:nx?`Pattern: ${esc(nx.name)} (best ${G[nx.id].best}/5 in a row)`:`All ${GPAT.length} patterns mastered. Mixed practice keeps them sharp.`,btn:'Sentences'})}
+  {const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));steps.push({id:'c6',done:(T.gram||0)>=1,ic:'✍️',t:'Make sentences',d:nx?`Pattern: ${esc(nx.name)} (${gProg(G[nx.id])})`:`All ${GPAT.length} patterns mastered. Mixed practice keeps them sharp.`,btn:'Sentences'})}
   if(NONEW())steps.push({id:'c5',done:(T.prac||0)>=1,ic:'💪',t:'Practise my words',d:'One round with your weakest words (new words are paused).',btn:'Practise'});
   else steps.push({id:'c4',done:T.les>=1,ic:needGram()?'🔒':'▶',t:'One new lesson',d:needGram()?'Unlocks after one ✍️ Make sentences round.':`${esc(UNITS[unitOf(cur)].lab)}`,btn:'Lesson'});
   return steps}
@@ -1516,7 +1536,7 @@ function wireWb(){const on=(s,f)=>{const el=$(s);if(el)el.onclick=f};
   on('#c1',()=>startRecall());
   on('#c2',()=>{W.view='daily';location.hash='words';render()});
   on('#c3',()=>{W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startIntro()},0)});
-  on('#c6',()=>{const G=gS(),nx=GPAT.find(p=>G[p.id].best<5);startGram(nx?nx.id:'mix')});
+  on('#c6',()=>{const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));startGram(nx?nx.id:'mix')});
   on('#c5',()=>{W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startPLes('p')},0)});
   on('#c4',()=>{W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startPLes(curLesson())},0)})}
 function renderJourney(){
@@ -2018,10 +2038,10 @@ function buildAuto(){const kw=myWords(),pool=n=>shuffle(kw).slice(0,n),R=rcS(),r
   kw.filter(w=>sr[w.id]&&sr[w.id].due<=t&&!rc.includes(w.id)).sort((a,b)=>(sr[a.id].iv||0)-(sr[b.id].iv||0)).slice(0,6).forEach(w=>dq.push({...exAny(w,null),src:'d'}));
   const I=inS(),set=inSet();if(set.some(w=>(I.st[w.id]||0)<INGOAL)){const save=LP;LP={ex:[]};for(let k=0;k<4;k++){const e=introNext();LP.ex.push(e);iq.push({...e,src:'i'})}LP=save}
   const out=[];while(rq.length||dq.length||iq.length){if(iq.length)out.push(iq.shift());if(rq.length)out.push(rq.shift());if(dq.length)out.push(dq.shift());if(rq.length)out.push(rq.shift());if(dq.length)out.push(dq.shift())}
-  {const G=gS(),nx=GPAT.find(p=>G[p.id].best<5)||rnd(GPAT),seen=GPAT.filter(p=>G[p.id].seen),add=[];
+  {const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]))||rnd(GPAT),seen=GPAT.filter(p=>G[p.id].seen),add=[];
    if(!G[nx.id].seen)add.push({t:'gteach',id:'gt:'+nx.id,pid:nx.id},{...gEx(nx.id,0),src:'g'},{...gEx(nx.id,1),src:'g'});
    else{add.push({...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2))),src:'g'},{...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2)+1)),src:'g'});if(seen.length>1)add.push({...gEx(rnd(seen).id,Math.floor(Math.random()*3)),src:'g'})}
-   {const mp=[...new Set([nx.id,...seen.map(p=>p.id)])].filter(id=>G[id].seen||id===nx.id);const ph=G.p9&&G.p9.seen&&G.p9.best<5?['p9']:[];const m=gMatch(ph.length?ph.concat(mp.slice(0,1)):mp.slice(-3));if(m)add.push(m)}
+   {const mp=[...new Set([nx.id,...seen.map(p=>p.id)])].filter(id=>G[id].seen||id===nx.id);const ph=G.p9&&G.p9.seen&&!gDone(G.p9)?['p9']:[];const m=gMatch(ph.length?ph.concat(mp.slice(0,1)):mp.slice(-3));if(m)add.push(m)}
    out.splice(Math.min(out.length,2),0,...add.slice(0,1));add.slice(1).forEach((x,q)=>out.splice(Math.min(out.length,5+q*4),0,x))}
   if(out.length<4&&kw.length>=4)shuffle(kw).slice(0,6).forEach(w=>out.push({...exAny(w,null),src:'x'}));
   return out.length?out:null}
@@ -2162,7 +2182,7 @@ function renderSentHome(){const G=gS();
   return `<div class="panel" style="margin-bottom:14px"><p class="label">Make your own sentences</p><h3 style="margin:2px 0">✍️ 6 patterns × your words = hundreds of sentences</h3>
   <p class="tip" style="margin:0">Each pattern: a 1-minute rule, then particles, word tiles and typing real Korean. Type with your normal keyboard (standard Korean layout: R = ㄱ, K = ㅏ…) or tap the on-screen keys.</p>
   <div class="row" style="margin-top:10px"><button class="btn playbig" id="gmix" ${GPAT.some(p=>G[p.id].seen)?'':'disabled'}>▶ Mixed practice</button></div></div>
-  <div class="gpats">${GPAT.map((p,i)=>{const g=G[p.id],done=g.best>=5;return `<button class="gpat ${done?'done':''}" data-gp="${p.id}"><span class="ge">${p.emo}</span><b>${i+1}. ${esc(p.name)}</b><code>${esc(p.f)}</code><small>${done?'✅ mastered':g.seen?`best ${g.best}/5 in a row`:'new'}</small></button>`}).join('')}</div>`}
+  <div class="gpats">${GPAT.map((p,i)=>{const g=G[p.id],done=gDone(g);return `<button class="gpat ${done?'done':''}" data-gp="${p.id}"><span class="ge">${p.emo}</span><b>${i+1}. ${esc(p.name)}</b><code>${esc(p.f)}</code><small>${done?'✅ mastered':g.seen?gProg(g):'new'}</small></button>`}).join('')}</div>`}
 
 /* ---------- SIMPLE HOME (one button) ---------- */
 const RGOAL=3;
@@ -2177,7 +2197,7 @@ let enVoice=null;function pickEn(){try{const v=speechSynthesis.getVoices();enVoi
 if('speechSynthesis' in window){pickEn();try{speechSynthesis.addEventListener('voiceschanged',pickEn)}catch(e){}}
 function sayEn(t){return new Promise(r=>{if(!enVoice||!S.lsEn)return r(false);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/;.*/,''));u.voice=enVoice;u.lang=enVoice.lang;u.rate=1;u.onend=()=>r(true);u.onerror=()=>r(false);speechSynthesis.speak(u);setTimeout(()=>r(true),8000)}catch(e){r(false)}})}
 function lsQueue(){const out=[],seen=new Set();const add=(ko,en,kind)=>{const k=audKey(ko);if(!ko||seen.has(k))return;seen.add(k);out.push({ko,en,kind})};
-  const G=gS();let pats=GPAT.filter(p=>G[p.id].seen||G[p.id].best);const nx=GPAT.find(p=>G[p.id].best<5);if(nx&&!pats.includes(nx))pats.push(nx);
+  const G=gS();let pats=GPAT.filter(p=>G[p.id].seen||G[p.id].best);const nx=GPAT.find(p=>!gDone(G[p.id]));if(nx&&!pats.includes(nx))pats.push(nx);
   for(const p of pats)for(let i=0;i<40&&out.filter(o=>o.pid===p.id).length<6;i++){try{const x=p.make();const before=out.length;add(x.ko,x.en,'s');if(out.length>before)out[out.length-1].pid=p.id}catch(e){}}
   try{inSet().forEach(w=>add(w.glyph,w.meaning,'i'))}catch(e){}
   const ws=shuffle(myWords()).slice(0,40);ws.forEach(w=>add(w.glyph,w.meaning,'w'));
@@ -2313,11 +2333,12 @@ function renderHome(){const st=streak(),[sw,tw]=solidCount(),pct=tw?Math.round(s
   $('#hstart').onclick=()=>startAuto();$('#hrgo').onclick=()=>{if(hrDone())startAuto();else hrGo()};$('#vqgoal').onclick=()=>{if(hrDone())startAuto();else hrGo()};
   $('#vqprac').onclick=()=>{W.view='path';LP=null;location.hash='#words';setTimeout(()=>startPLes('p'),0)};
   $('#vqflash').onclick=()=>{W.view='flash';LP=null;if(location.hash!=='#words')location.hash='words';else renderWords()};}
-function renderChal(){const ft=(S.tests||[]).slice(-1)[0],ht=(S.htests||[]).slice(-1)[0],G=gS(),nx=GPAT.find(p=>G[p.id].best<5);
+function renderChal(){const ft=(S.tests||[]).slice(-1)[0],ht=(S.htests||[]).slice(-1)[0],G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));
   main.innerHTML=`<section class="home vq vqpage"><div class="vqqh"><h2>Challenges</h2></div>
   <a href="#test" class="vqc vqrow" onclick="FX=null"><span class="vqemo">📝</span><div><b>Final test</b><span>All ${ftWords().length} of your words. Type how they sound.</span></div><em>${ft?`${ft.score}/${ft.n}`:'Start'}</em></a>
   <a href="#htest" class="vqc vqrow" onclick="HX=null"><span class="vqemo">🔤</span><div><b>Hangul test</b><span>30 letters, syllables and new words.</span></div><em>${ht?`${ht.score}/${ht.n}`:'Start'}</em></a>
-  <button class="vqc vqrow" id="chpat"><span class="vqemo">✍️</span><div><b>Pattern challenge</b><span>${nx?`${esc(nx.name)}: get 5 in a row (best ${G[nx.id].best}/5)`:'All patterns mastered!'}</span></div><em>${GPAT.filter(p=>G[p.id].best>=5).length}/${GPAT.length}</em></button>
+  <button class="vqc vqrow" id="chpat"><span class="vqemo">✍️</span><div><b>Pattern challenge</b><span>${nx?`${esc(nx.name)}: ${gProg(G[nx.id])}`:'All patterns mastered!'}</span></div><em>${GPAT.filter(p=>gDone(G[p.id])).length}/${GPAT.length}</em></button>
+  <a href="${CHAT_URL}" target="_blank" rel="noopener" class="vqc vqrow"><span class="vqemo">💬</span><div><b>Talk in Korean</b><span>Chat with Jisu, an AI partner, using the words you know.</span></div><em>↗</em></a>
   <a href="#journey" class="vqc vqrow"><span class="vqemo">👑</span><div><b>Road to 서울대 의대</b><span>Your milestones, year by year.</span></div><em>›</em></a>
   </section>`;const b=$('#chpat');if(b)b.onclick=()=>{W.view='path';LP=null;location.hash='#words';setTimeout(()=>startPLes('g:'+nextPat()),0)}}
 /* ---------- Daily Hour: a resumable ~60-minute guided session ---------- */
@@ -2375,6 +2396,19 @@ function lpFinish(){const p=pathS(),k=LP.k;let xp=10+(LP.wrong===0?5:0);
 function pathNode(k,cur){const c=pathS()[k]||0,ki=LK.indexOf(k),lock=ki>LK.indexOf(cur),off=Math.round(Math.sin(ki*1.1)*90);
   const ws=lesWords(k);return `<div class="pn" style="transform:translateX(${off}px)"><button class="pnb ${lock?'lock':c===3?'gold':c>0?'done':'cur'}" ${lock?'disabled':''} data-les="${k}" title="${esc(ws.map(w=>w.glyph).join(' · '))}">${lock?'🔒':c===3?'👑':c>0?'★'.repeat(c):(typeof k==='string'&&k===cur?(lesWords(k)[0].emo||'▶'):'▶')}</button>
   ${k===cur?`<div class="pnl">Start<br><small>${esc(ws.slice(0,3).map(w=>w.glyph).join(' · '))}…</small></div>`:''}</div>`}
+/* ---------- clear path roadmap ---------- */
+const CHAT_URL='https://claude.ai/artifact/BxcsGd3aavffDAF6uPZGs3';
+function pathRoad(){const G=gS(),[sw,tw]=solidCount(),ht=(S.htests||[]).slice(-1)[0],vs=vocabStats(),due=vs.due,rc=rcReady().length,cur=curLesson(),cu=unitOf(cur),nx=GPAT.find(x=>!gDone(G[x.id])),kw=knownWords(),hp=hangulProven();
+  const lesBtn=NONEW()?'<span class="rdn">New lessons paused</span>':newToday()?'<span class="rdn">✓ Done today. Next one tomorrow.</span>':needGram()?'<span class="rdn">🔒 Do one sentences round first</span>':`<button class="btn small" data-go="${cur}">▶ Start</button>`;
+  const step=(st,ic,t,d,body)=>`<li class="rd ${st}"><span class="rdot">${st==='ok'?'✓':ic}</span><div class="rdc"><b>${t}</b>${d?`<p>${d}</p>`:''}${body||''}</div></li>`;
+  return `<section class="vq road"><div class="vqqh"><h2>Your path</h2><span class="rdsub">One step at a time, top to bottom</span></div><ol class="rdl">
+  ${step(hp?'ok':'cur','🔤','Read Hangul',hp?`Done: ${ht?ht.score+'/'+ht.n:''} on the Hangul test`:'Learn the letters, then take the Hangul test')}
+  ${step(sw>=tw*0.9?'ok':'cur','📚','Your first words',`${sw} of ${tw} remembered`,`<div class="vqbar sm"><i style="width:${tw?sw/tw*100:0}%"></i></div><div class="rdb">${rc?`<button class="btn small" data-go="r">⚡ Recall ${rc}</button>`:''}<button class="btn ghost small" data-go="p">💪 Review${due?` (${due} due)`:''}</button></div>`)}
+  ${step(nx?'cur':'ok','✍️','Sentence patterns',`${GPAT.filter(x=>gDone(G[x.id])).length} of ${GPAT.length} mastered · each needs 8 in a row and 30 sentences`,`<ul class="rdp">${GPAT.map((x,i)=>{const g=G[x.id],d=gDone(g),c=nx&&x.id===nx.id;return `<li class="${d?'ok':c?'cur':'lock'}"><span>${d?'✓':c?'▶':i+1}</span><div><b>${esc(x.name)}</b>${c?`<small>${gProg(g)}</small><div class="vqbar sm"><i style="width:${Math.min(100,(Math.min(g.best,GM_RUN)/GM_RUN*50)+(Math.min(g.n,GM_MIN)/GM_MIN*50))}%"></i></div>`:''}</div>${c?`<button class="btn small" data-go="g:${x.id}">Practise</button>`:d?`<button class="btn ghost small" data-go="g:${x.id}">Again</button>`:''}</li>`}).join('')}</ul>`)}
+  ${step('cur','▶','New lesson each day',`${esc(UNITS[cu].lab)}, lesson ${UNITS[cu].keys.indexOf(cur)+1}`,`<div class="rdb">${lesBtn}</div>`)}
+  ${step('next','💬','Talk in Korean','Chat with an AI partner using the words you know',`<div class="rdb"><a class="btn ghost small" href="${CHAT_URL}" target="_blank" rel="noopener">Open chat ↗</a></div>`)}
+  ${step('next','🏆','TOPIK 1',`About 800 words. You know ${kw} so far.`,`<div class="vqbar sm"><i style="width:${Math.min(100,kw/800*100)}%"></i></div>`)}
+  </ol></section>`}
 function renderPath(){
   if(LP)return renderLesson();
   const cur=curLesson(),cu=unitOf(cur),from=Math.max(0,(PW.early?0:cu-1)),to=Math.min(UNITS.length-1,cu+3),p=pathS(),pos=LK.indexOf(cur);
@@ -2395,7 +2429,7 @@ function renderLesson(){setTimeout(lpAuto,0);const e=LP.ex[LP.i],prog=Math.min(1
   if(LP.over==='done'){const acc=Math.round(LP.right/Math.max(1,LP.right+LP.wrong)*100),mins=Math.max(1,Math.round((Date.now()-LP.t0)/60000));
     return h+`<div class="panel lend vcard"><div style="font-size:64px">${LP.wrong===0?'🏆':'🎉'}</div><h2>${String(LP.k).startsWith('g:')?(LP.wrong===0?'✍️ Perfect sentences!':'✍️ Sentences done!'):LP.k==='a'?(LP.wrong===0?'🔥 Perfect round!':'✅ Round done!'):LP.k==='r'?'⚡ Recall done!':LP.k==='p'?'Practice done!':'Lesson complete!'}</h2>
     <div class="kpis" style="max-width:520px;margin:16px auto"><div class="kpi"><b>+${LP.xp}</b><span>XP</span></div><div class="kpi"><b>${acc}%</b><span>accuracy</span></div><div class="kpi"><b>${mins}m</b><span>time</span></div></div>
-    ${String(LP.k).startsWith('g:')?`<p class="tip">${GPAT.filter(p=>gS()[p.id].best>=5).length}/${GPAT.length} patterns mastered (5 in a row). You can now make sentences like <b class="ko">${esc(GPAT[0].make().ko)}</b> by yourself.</p>`:LP.k==='a'?`<div class="hgoal" style="margin:8px auto">${[...Array(RGOAL).keys()].map(i=>`<span class="${i<roundsToday()?'on':''}">${i<roundsToday()?'✓':''}</span>`).join('')}</div><p class="tip">${roundsToday()>=RGOAL?'Daily goal done! 🎉':`${RGOAL-roundsToday()} more round${RGOAL-roundsToday()>1?'s':''} for today’s goal.`}</p><p class="tip">🧠 <b>${solidCount()[0]}/${solidCount()[1]}</b> words remembered for 3+ days. Every round pushes this up.</p><div class="lprog" style="max-width:420px;margin:6px auto 0"><i style="width:${solidCount()[1]?solidCount()[0]/solidCount()[1]*100:0}%"></i></div>`:LP.k==='r'?`<p class="tip">${(()=>{const n=rcReady().length,nx=rcNextIn();return n?`${n} more words are ready now.`:nx<Infinity?`Next recall round in ${fmtIn(nx)}. Each word comes back after 10 minutes, 1 hour and 4 hours, then in Daily reviews.`:'All caught up!'})()}</p>`:LP.k!=='p'?`<p class="tip">This lesson is now ${'★'.repeat(pathS()[LP.k])}${pathS()[LP.k]===3?' 👑':''}. These words will come back in Daily reviews tomorrow.</p>`:'<p class="tip">Words you missed are back in today\'s reviews.</p>'}
+    ${String(LP.k).startsWith('g:')?`<p class="tip">${GPAT.filter(p=>gDone(gS()[p.id])).length}/${GPAT.length} patterns mastered (8 in a row and 30 sentences each). You can now make sentences like <b class="ko">${esc(GPAT[0].make().ko)}</b> by yourself.</p>`:LP.k==='a'?`<div class="hgoal" style="margin:8px auto">${[...Array(RGOAL).keys()].map(i=>`<span class="${i<roundsToday()?'on':''}">${i<roundsToday()?'✓':''}</span>`).join('')}</div><p class="tip">${roundsToday()>=RGOAL?'Daily goal done! 🎉':`${RGOAL-roundsToday()} more round${RGOAL-roundsToday()>1?'s':''} for today’s goal.`}</p><p class="tip">🧠 <b>${solidCount()[0]}/${solidCount()[1]}</b> words remembered for 3+ days. Every round pushes this up.</p><div class="lprog" style="max-width:420px;margin:6px auto 0"><i style="width:${solidCount()[1]?solidCount()[0]/solidCount()[1]*100:0}%"></i></div>`:LP.k==='r'?`<p class="tip">${(()=>{const n=rcReady().length,nx=rcNextIn();return n?`${n} more words are ready now.`:nx<Infinity?`Next recall round in ${fmtIn(nx)}. Each word comes back after 10 minutes, 1 hour and 4 hours, then in Daily reviews.`:'All caught up!'})()}</p>`:LP.k!=='p'?`<p class="tip">This lesson is now ${'★'.repeat(pathS()[LP.k])}${pathS()[LP.k]===3?' 👑':''}. These words will come back in Daily reviews tomorrow.</p>`:'<p class="tip">Words you missed are back in today\'s reviews.</p>'}
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="lnext">${String(LP.k).startsWith('g:')?'✍️ One more round':LP.k==='a'?'▶ One more round (3 min)':LP.k==='r'?(rcReady().length?'Next recall round':'Back to path'):LP.k==='p'?'Practise again':'Next lesson'} ↵</button><button class="btn ghost" id="lback">${LP.k==='a'?'🏠 Home':'Back to path'}</button></div>${hrInfo()}</div></div>`}
   const it=e.id?BY[e.id]:null,fb=LP.ok!==null;
   h+=`<div class="panel lq vcard">`;
@@ -2569,10 +2603,10 @@ function rdKey(e){if(location.hash!=='#words')return false;
   return false}
 function renderWords(){
   W.view=W.view||'path';
-  const top=`<div class="wtop"><div class="seg" role="group" aria-label="Words view"><button data-wv="path" class="${W.view==='path'?'on':''}">🛤️ Path</button><button data-wv="sent" class="${W.view==='sent'?'on':''}">✍️ Build sentences</button><button data-wv="flash" class="${W.view==='flash'?'on':''}">🃏 Flashcards</button><button data-wv="read" class="${W.view==='read'?'on':''}">📖 Read</button></div><span class="tip">${VOC.length.toLocaleString()} words · beginner to advanced</span></div>`;
+  const top=`<div class="wtop"><div class="seg" role="group" aria-label="Words view"><button data-wv="path" class="${W.view==='path'?'on':''}">🛤️ Path</button><button data-wv="sent" class="${W.view==='sent'?'on':''}">✍️ Build sentences</button><button data-wv="flash" class="${W.view==='flash'?'on':''}">🃏 Flashcards</button></div><span class="tip">${VOC.length.toLocaleString()} words · beginner to advanced</span></div>`;
   if(W.view==='sent'){main.innerHTML=top+renderSentHome();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});main.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>startGram(b.dataset.gp));const gm=$('#gmix');if(gm)gm.onclick=()=>startGram('mix');return}
   if(W.view==='flash'||W.view==='read'){main.innerHTML=(W.view==='read'&&RD.p?'':top)+(W.view==='flash'?renderFlash():renderRead());main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});W.view==='flash'?bindFlash():bindRead();return}
-  if(W.view==='path'){main.innerHTML=(LP?'':wbCard()+top)+renderPath();main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});bindPath();wireWb();return}
+  if(W.view==='path'){main.innerHTML=LP?renderPath():top+pathRoad()+`<details class="vq rdmap"><summary>Full lesson map and extra modes</summary>${renderPath()}</details>`;main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{LP=null;startPLes(b.dataset.go)});main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});bindPath();wireWb();return}
   if(W.view==='daily'){
     main.innerHTML=top+renderDaily();
     main.querySelectorAll('[data-wv]').forEach(b=>b.onclick=()=>{W.view=b.dataset.wv;renderWords()});
