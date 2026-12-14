@@ -1573,6 +1573,7 @@ if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 if(!S.pause1){S.pause1=1;S.noNew=true}
 if(!S.bdRedo1&&S.bd&&S.bd.st){S.bdRedo1=1;const KN=['코','귀','머리','입','머리가 아파요.','약 주세요.','목','손','팔','다리','발','괜찮아요?'];setTimeout(()=>{try{const I=S.bd;bdSet().forEach(w=>{if(KN.includes(w.glyph))I.st[w.id]=Math.max(I.st[w.id]||0,INGOAL);else I.st[w.id]=0;I.taught[w.id]=1});save()}catch(e){}},0)}
+if(!S.goal2h){S.goal2h=1;S.mins=120}
 if(!S.rmLib1){S.rmLib1=1;S.gwu=(S.gwu||[]).filter(w=>w!=='도서관')}
 const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
@@ -2496,10 +2497,10 @@ function renderHome(){const st=streak(),[sw,tw]=solidCount(),pct=tw?Math.round(s
   <div class="vqc vqprog"><div class="vqpl"><p class="vqk">Your Progress</p><b class="vqbig">${pct}<small>%</small></b><div class="vqbar"><i style="width:${pct}%"></i></div><p class="vqlv">Level ${lvl} <span>·</span> <span lang="ko">단어 ${sw}/${tw}개 기억!</span></p></div>
    <div class="vqtile"><span>한</span><svg class="vqorb" viewBox="0 0 60 60"><ellipse cx="30" cy="31" rx="27" ry="9" transform="rotate(-24 30 31)"/></svg><i class="sp1">✦</i><i class="sp2">✦</i></div></div>
   <div class="vqc vqstats"><div class="vqst">${I('<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z"/>')}<div><b>${st}</b><span>Day Streak</span></div></div><i class="vqsep"></i><div class="vqst">${I('<path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/>')}<div><b>${xp.toLocaleString('en-GB')}</b><span>Total XP</span></div></div><button class="vqpill" id="hstart">Keep going! 🚀</button></div>
-  <button class="vqc vqcont" id="hrgo">${I('<path d="M3 5.5C5.5 4.5 8.5 4.5 11.3 6v14C8.5 18.6 5.5 18.6 3 19.5zM21 5.5C18.5 4.5 15.5 4.5 12.7 6v14c2.8-1.4 5.8-1.4 8.3-.5z"/>')}<div><b>Continue Learning</b><span>${hd?'Hour done · bonus round':`Today’s hour · ${esc(HRB[cur].t)}`}</span></div><em class="vqchev">›</em></button>
+  <button class="vqc vqcont" id="hrgo">${I('<path d="M3 5.5C5.5 4.5 8.5 4.5 11.3 6v14C8.5 18.6 5.5 18.6 3 19.5zM21 5.5C18.5 4.5 15.5 4.5 12.7 6v14c2.8-1.4 5.8-1.4 8.3-.5z"/>')}<div><b>Continue Learning</b><span>${hd?'2 hours done · bonus round':`Today’s 2 hours · ${esc(HRB[cur].t)}`}</span></div><em class="vqchev">›</em></button>
   <div class="vqqh"><h2>Quick Access</h2><a href="#" id="hqmore">See all →</a></div>
   <div class="vqquick"><button id="vqprac">${I('<path d="M12 4L1 9l11 5 9-4.1V16h2V9zM5 13.2V17c2 2 5 3 7 3s5-1 7-3v-3.8L12 16z"/>')}<span>Practice</span></button><button id="vqflash">${I('<rect x="3" y="5" width="13" height="15" rx="2.5"/><path d="M18 7.5l2.2.6a1.5 1.5 0 0 1 1 1.8l-2.7 10a1.5 1.5 0 0 1-1.8 1l-1.2-.3A3.5 3.5 0 0 0 18 18z"/>')}<span>Flashcards</span></button><a href="#progress">${I('<rect x="3" y="13" width="4.5" height="8" rx="1.5"/><rect x="9.75" y="8" width="4.5" height="13" rx="1.5"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.5"/>')}<span>Stats</span></a><a href="#chal">${I('<path d="M7 3h10v2h4v3a5 5 0 0 1-4.5 5A5.5 5.5 0 0 1 13 16v2h3v3H8v-3h3v-2a5.5 5.5 0 0 1-3.5-3A5 5 0 0 1 3 8V5h4zm-2 4v1a3 3 0 0 0 2 2.8V7zm12 0v3.8A3 3 0 0 0 19 8V7z"/>')}<span>Challenges</span></a></div>
-  <button class="vqc vqgoal" id="vqgoal">${I('<circle cx="11" cy="13" r="8.5" fill="none" stroke-width="2.6"/><circle cx="11" cy="13" r="4.3" fill="none" stroke-width="2.6"/><circle cx="11" cy="13" r="1.4"/><path d="M11 13l8-8M16.5 3.5l.5 3 3 .5 2-2-3-.5-.5-3z" fill="none" stroke-width="2.2"/>')}<div><b>Daily Goal</b><span>${hd?'Hour complete! 🎉':`Study 1 hour today · block ${cur+1} of ${HRB.length}`}</span><div class="vqbar sm"><i style="width:${Math.min(100,tot/(HRMIN*60)*100)}%"></i></div></div><em>${Math.min(m,HRMIN)} / ${HRMIN}</em><span class="vqchk ${hd?'on':''}">✓</span></button>
+  <button class="vqc vqgoal" id="vqgoal">${I('<circle cx="11" cy="13" r="8.5" fill="none" stroke-width="2.6"/><circle cx="11" cy="13" r="4.3" fill="none" stroke-width="2.6"/><circle cx="11" cy="13" r="1.4"/><path d="M11 13l8-8M16.5 3.5l.5 3 3 .5 2-2-3-.5-.5-3z" fill="none" stroke-width="2.2"/>')}<div><b>Daily Goal</b><span>${hd?'2 hours complete! 🎉':`Study 2 hours today · block ${cur+1} of ${HRB.length}`}</span><div class="vqbar sm"><i style="width:${Math.min(100,tot/(HRMIN*60)*100)}%"></i></div></div><em>${Math.min(m,HRMIN)} / ${HRMIN}</em><span class="vqchk ${hd?'on':''}">✓</span></button>
   </section>`;
   {const mo=$('#hqmore');mo.onclick=e=>{e.preventDefault();S.navAll=true;save();W.view='path';LP=null;location.hash='#words'}}
   $('#hstart').onclick=()=>startAuto();$('#hrgo').onclick=()=>{if(hrDone())startAuto();else hrGo()};$('#vqgoal').onclick=()=>{if(hrDone())startAuto();else hrGo()};
@@ -2520,9 +2521,14 @@ const HRB=[
  {get ic(){return !bdSolid()?'🩺':!plSolid()?'🚶':'▶'},get t(){return !bdSolid()?'Body & doctor':!plSolid()?'Places & going':'New lesson'},min:8,k:()=>!bdSolid()?'bd':!plSolid()?'pl':(!NONEW()&&!newToday()&&!needGram())?curLesson():'p'},
  {ic:'🔀',t:'Mixed sentences',min:12,k:()=>'g:mix'},
  {ic:'🧠',t:'Memory: my words',min:8,k:()=>'m'},
- {ic:'⚡',t:'Final review',min:7,k:()=>'a'}];
+ {ic:'⚡',t:'Final review',min:7,k:()=>'a'},
+ {ic:'⚡',t:'Hour 2: recall & reviews',min:10,k:()=>rcReady().length?'r':'a'},
+ {ic:'✍️',t:'Hour 2: build sentences',min:15,k:()=>'g:'+nextPat()},
+ {get ic(){return !bdSolid()?'🩺':!plSolid()?'🚶':'💪'},get t(){return !bdSolid()?'Hour 2: Body & doctor':!plSolid()?'Hour 2: Places & going':'Hour 2: practise my words'},min:10,k:()=>!bdSolid()?'bd':!plSolid()?'pl':'p'},
+ {ic:'🔀',t:'Hour 2: mixed sentences',min:15,k:()=>'g:mix'},
+ {ic:'🧠',t:'Hour 2: memory and wrap-up',min:10,k:()=>'m'}];
 const HRMIN=HRB.reduce((a,b)=>a+b.min,0);
-function hrInfo(){const H=hrS();if(!H.on||hrDone())return '';const c=hrCur(),left=hrLeft(c);return `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="hrnext">⏱ My hour: ${esc(HRB[c].ic+' '+HRB[c].t)} (${left} min left) ↵</button></div>`}
+function hrInfo(){const H=hrS();if(!H.on||hrDone())return '';const c=hrCur(),left=hrLeft(c);return `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="hrnext">⏱ My 2 hours: ${esc(HRB[c].ic+' '+HRB[c].t)} (${left} min left) ↵</button></div>`}
 function hrS(){const t=today();if(!S.hr||S.hr.d!==t||S.hr.v!==2)S.hr={d:t,v:2,sk:0,on:0};return S.hr}
 const hrNow=()=>((S.dsecs||{})[today()]||0)+((S.dadd||{})[today()]||0)*60;
 function hrTotal(){return Math.min(HRMIN*60,hrNow()+(hrS().sk||0))}
@@ -2536,10 +2542,10 @@ function hrGo(){const H=hrS();H.on=1;save();if(hrDone())return;
   setTimeout(()=>{LP=null;startPLes(k);if(!LP&&k!=='a'){LP=null;startPLes('p')}if(!LP){LP=null;startPLes('a')}},0)}
 function hrSkip(){const H=hrS(),c=hrCur();if(c<HRB.length){H.sk=(H.sk||0)+(HRB[c].min*60-hrUsed(c))}save();renderHome()}
 function hrCard(){const H=hrS(),tot=hrTotal(),m=Math.floor(tot/60),done=hrDone(),cur=done?HRB.length:hrCur(),started=H.on||tot>0;
-  return `<div class="hqcard hqhour"><div class="hrtop"><div><p class="hqk">⏱ Today’s hour</p><b>${done?'Hour complete! 🎉':`${m} / ${HRMIN} min`}</b><span>${done?'Brilliant. Anything extra is a bonus.':!started?'6 short blocks. Leave any time, it remembers where you were.':`${tot>0&&!H.on?'Today’s study already counts. ':''}Block ${cur+1} of ${HRB.length}: ${esc(HRB[cur].t)}, about ${hrLeft(cur)} min left`}</span></div></div>
+  return `<div class="hqcard hqhour"><div class="hrtop"><div><p class="hqk">⏱ Today’s 2 hours</p><b>${done?'2 hours complete! 🎉':`${m} / ${HRMIN} min`}</b><span>${done?'Brilliant. Anything extra is a bonus.':!started?HRB.length+' short blocks. Leave any time, it remembers where you were.':`${tot>0&&!H.on?'Today’s study already counts. ':''}Block ${cur+1} of ${HRB.length}: ${esc(HRB[cur].t)}, about ${hrLeft(cur)} min left`}</span></div></div>
   <div class="lprog" style="margin:10px 0"><i style="width:${tot/(HRMIN*60)*100}%"></i></div>
   <div class="hrblocks">${HRB.map((b,i)=>{const st=i<cur?'ok':i===cur&&started?'cur':'';return `<span class="hrb ${st}" title="${esc(b.t)} (${b.min} min)">${st==='ok'?'✓':b.ic}<i>${b.min}m</i></span>`}).join('')}</div>
-  ${done?'':`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="hrgo" style="flex:1">${!started?'▶ Start my hour':'▶ Continue: '+esc(HRB[cur].t)}</button>${started?'<button class="btn ghost small" id="hrskip" title="Skip this block">Skip ⏭</button>':''}</div>`}</div>`}
+  ${done?'':`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="hrgo" style="flex:1">${!started?'▶ Start my 2 hours':'▶ Continue: '+esc(HRB[cur].t)}</button>${started?'<button class="btn ghost small" id="hrskip" title="Skip this block">Skip ⏭</button>':''}</div>`}</div>`}
 let LP=null;
 function startPLes(k){if(DRL[k]){startDrill(k);return}if(!NONEW()&&newToday()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✅ Today\'s new lesson is done. The next one unlocks tomorrow. Practise your words now.');return}if(!NONEW()&&needGram()&&k!=='p'&&k!=='r'&&k!=='a'&&k!=='m'&&k!=='i'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('✍️ Build sentences first: one round, then your new lesson unlocks.');startPLes('g:'+nextPat());return}if(NONEW()&&k!=='p'&&k!=='r'&&k!=='a'&&!String(k).startsWith('g:')&&!(pathS()[k]>0)){toast('🔒 New words are paused. Practise your words instead: ⚡ Recall, 💪 Practise my words or Memory mode.');return}const ex=String(k).startsWith('g:')?buildGram(k.slice(2)):k==='a'?buildAuto():k==='p'?buildPractice():k==='r'?buildRecall():buildLesson(k);if(!ex)return toast(k==='a'?'🎉 All caught up! Nothing to practise right now.':k==='r'?'Nothing to recall right now. ⚡ will light up when words are ready.':'Learn a few words first.');
   LP={k,ex,i:0,combo:0,hearts:5,total:ex.length,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},words:new Set(ex.flatMap(e=>e.ids||[e.id])),t0:Date.now()};renderWords()}
