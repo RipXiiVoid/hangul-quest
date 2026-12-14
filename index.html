@@ -1572,6 +1572,7 @@ if(!S.noTypeSet){S.noTypeSet=1;S.noType=true}
 if(!S.tabs1){S.tabs1=1;S.navAll=false}
 if(!S.newOn1){S.newOn1=1;S.noNew=false;S.newCap=1}
 if(!S.pause1){S.pause1=1;S.noNew=true}
+if(!S.bdRedo1&&S.bd&&S.bd.st){S.bdRedo1=1;const KN=['코','귀','머리','입','머리가 아파요.','약 주세요.','목','손','팔','다리','발','괜찮아요?'];setTimeout(()=>{try{const I=S.bd;bdSet().forEach(w=>{if(KN.includes(w.glyph))I.st[w.id]=Math.max(I.st[w.id]||0,INGOAL);else I.st[w.id]=0;I.taught[w.id]=1});save()}catch(e){}},0)}
 if(!S.rmLib1){S.rmLib1=1;S.gwu=(S.gwu||[]).filter(w=>w!=='도서관')}
 const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
@@ -2098,7 +2099,7 @@ function memAfter(e,ok,idk){const M=memS();if(e.rev){if(!ok){lpSrs(e.id,false);M
 function memBar(){const M=memS();return `<div class="memset">${M.set.map(id=>{const w=BY[id],st=M.st[id]||0;return `<span class="memc">${w.emo?w.emo+' ':''}<b>${esc(w.glyph)}</b><small class="orm" style="display:inline;margin:0">${esc(w.rom)}</small><i>${[...Array(MEMGOAL).keys()].map(j=>`<em class="${j<st?'on':''}"></em>`).join('')}</i></span>`}).join('')}<span class="tip" style="margin:0">🧠 ${M.done.length} locked in</span></div>`}
 
 /* ---------- INTRO DRILL: Talk 1 sentences, again and again ---------- */
-const INGOAL=4;
+const INGOAL=6;
 const isBD=()=>typeof LP!=='undefined'&&LP&&!!DRL[LP.k];
 const inSet=()=>isBD()?DRL[LP.k].set():TALKU[0][2].flat().map(i=>STK[i]);
 function inS(){if(isBD()){S[LP.k]=S[LP.k]||{st:{},taught:{},n:0};return S[LP.k]}S.intro=S.intro||{st:{},taught:{},n:0};return S.intro}
