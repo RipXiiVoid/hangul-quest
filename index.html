@@ -1577,7 +1577,10 @@ const NONEW=()=>!!S.noNew;
 const newToday=()=>S.newCap&&S.newLesDay===dayNum();
 const needGram=()=>!!S.newCap&&!newToday()&&!((tdy().gram||0)>=1);
 const GM_RUN=8,GM_MIN=30,gDone=g=>!!g&&(g.forced||g.best>=GM_RUN&&g.n>=GM_MIN),gProg=g=>`best ${Math.min(g.best,GM_RUN)}/${GM_RUN} in a row · ${Math.min(g.n,GM_MIN)}/${GM_MIN} sentences`;
-const nextPat=()=>{const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));return nx?nx.id:'mix'};
+const PGATE={p6:['bd','pl']};
+function patLock(pid){const G=gS(),ci=GPAT.findIndex(p=>!gDone(G[p.id])),i=GPAT.findIndex(p=>p.id===pid);if(gDone(G[pid]))return null;
+  if(ci>=0&&i>ci)return 'Master “'+GPAT[ci].name+'” first';const need=(PGATE[pid]||[]).filter(k=>!drillSolid(k));if(need.length)return 'Unlocks when '+need.map(k=>DRL[k].ic+' '+DRL[k].name).join(' and ')+' '+(need.length>1?'are':'is')+' solid';return null}
+const nextPat=()=>{const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]));return nx&&!patLock(nx.id)?nx.id:'mix'};
 const noNewBanner=()=>!NONEW()&&S.newCap?`<div class="panel nonew">🌱 <b>New words are back on: 1 new lesson a day.</b> ${newToday()?'Today\'s new lesson is done ✓. The next one unlocks tomorrow.':needGram()?'🔒 Do one ✍️ Make sentences round first, then today\'s new lesson unlocks.':'Today\'s new lesson is ready.'}</div>`:NONEW()?`<div class="panel nonew">🔒 <b>New words are paused.</b> You're practising the words you already have until they're solid. (Ask Claude to switch new words back on.)</div>`:'';
 function tdy(){const t=today();if(!S.td||S.td.day!==t){let d0=0,r0=0;try{d0=vocabStats().due;r0=rcReady().length}catch(e){}S.td={day:t,rc:0,rev:0,intro:0,les:0,mem:0,due0:d0,rc0:r0}}return S.td}
 function coachPlan(){const T=tdy(),due=vocabStats().due,rcN=rcReady().length,I=inS(),set=inSet(),solid=set.filter(w=>(I.st[w.id]||0)>=INGOAL).length,cur=curLesson(),steps=[];
@@ -2118,7 +2121,7 @@ function introNext(){const I=inS(),set=inSet(),last=LP&&LP.ex.length?LP.ex[LP.ex
 function introAfter(e,ok,idk){tdy().intro++;if(e.id==='tkintro')return;const I=inS(),d=I.st[e.id]||0;
   if(ok&&!idk){I.st[e.id]=d+1;if(d+1===INGOAL){LP.grad=e.id;S.xp+=3;if(isBD()){const sr=srs();if(!sr[e.id])sr[e.id]={iv:1,due:dayNum()+1,n:INGOAL};const g=String(e.id).startsWith('gw:')?e.id.slice(3):null;if(g&&WBI[g]){S.gwu=S.gwu||[];if(!S.gwu.includes(g))S.gwu.push(g)}else if(g){S.gbt=S.gbt||[];if(!S.gbt.includes(g))S.gbt.push(g)}KNG=null}}}else I.st[e.id]=Math.max(0,d-2)}
 function startBD(){startDrill('bd')}
-function startDrill(dk){LP={k:dk,ex:[],i:0,combo:0,hearts:99,total:0,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},t0:Date.now()};
+function startDrill(dk){if(dk==='pl'&&!bdSolid()){toast('🔒 Places & going unlocks when 🩺 Body & doctor is solid.');return}LP={k:dk,ex:[],i:0,combo:0,hearts:99,total:0,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},t0:Date.now()};
   const I=inS();if(!I.seed){I.seed=1;const kg=new Set(myWords().map(w=>w.glyph).concat((S.gwu||[]).filter(g=>!DRL[dk].newW.includes(g))));DRL[dk].set().forEach(w=>{if(!isSent(w)&&kg.has(w.glyph)){I.taught[w.id]=1;I.st[w.id]=Math.max(I.st[w.id]||0,2)}})}
   W.view='path';if(location.hash!=='#words')location.hash='words';LP.ex.push(introNext());save();renderWords()}
 function startIntro(){inS();LP={k:'i',ex:[],i:0,combo:0,hearts:99,total:0,ans:null,ok:null,right:0,wrong:0,pick:[],mt:{l:null,done:[],bad:null},t0:Date.now()};LP.ex.push(introNext());save();renderWords()}
@@ -2138,7 +2141,7 @@ function buildAuto(){const kw=myWords(),pool=n=>shuffle(kw).slice(0,n),R=rcS(),r
   kw.filter(w=>sr[w.id]&&sr[w.id].due<=t&&!rc.includes(w.id)).sort((a,b)=>(sr[a.id].iv||0)-(sr[b.id].iv||0)).slice(0,6).forEach(w=>dq.push({...exAny(w,null),src:'d'}));
   const I=inS(),set=inSet();if(set.some(w=>(I.st[w.id]||0)<INGOAL)){const save=LP;LP={ex:[]};for(let k=0;k<4;k++){const e=introNext();LP.ex.push(e);iq.push({...e,src:'i'})}LP=save}
   const out=[];while(rq.length||dq.length||iq.length){if(iq.length)out.push(iq.shift());if(rq.length)out.push(rq.shift());if(dq.length)out.push(dq.shift());if(rq.length)out.push(rq.shift());if(dq.length)out.push(dq.shift())}
-  {const G=gS(),nx=GPAT.find(p=>!gDone(G[p.id]))||rnd(GPAT),al=gAllowed(),seen=al.filter(p=>G[p.id].seen),add=[];KNG=null;
+  {const G=gS(),nx0=GPAT.find(p=>!gDone(G[p.id])),al=gAllowed(),nx=nx0&&!patLock(nx0.id)?nx0:rnd(al.length?al:GPAT),seen=al.filter(p=>G[p.id].seen),add=[];KNG=null;
    {const nw=gUnlock(nx.id,1);if(nw.length){GFOC=nw;save();nw.forEach(w=>add.push({t:'teach',id:'gw:'+w}))}}
    if(!G[nx.id].seen){add.unshift({t:'gteach',id:'gt:'+nx.id,pid:nx.id});add.push({...gEx(nx.id,0),src:'g'},{...gEx(nx.id,1),src:'g'})}
    else{add.push({...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2))),src:'g'},{...gEx(nx.id,Math.min(2,Math.floor(G[nx.id].st/2)+1)),src:'g'});if(seen.length>1)add.push({...gEx(rnd(seen).id,Math.floor(Math.random()*3)),src:'g'})}
@@ -2177,7 +2180,7 @@ const PL={사과:'apples',계란:'eggs',바나나:'bananas',딸기:'strawberries
 const GROM={역:['yeok','the station'],가게:['gage','the shop']};
 let KNG=null;const knG=()=>{if(!KNG){KNG=new Set(myWords().map(w=>w.glyph));(S.gbt||[]).forEach(w=>KNG.add(w))}return KNG};
 const gUnl=w=>WBI[w]?(S.gwu||[]).includes(w):knG().has(w);
-const gAllowed=()=>{const G=gS(),i=GPAT.findIndex(p=>!gDone(G[p.id]));return i<0?GPAT:GPAT.slice(0,i+1)};
+const gAllowed=()=>{const G=gS(),i=GPAT.findIndex(p=>!gDone(G[p.id]));return i<0?GPAT:GPAT.slice(0,patLock(GPAT[i].id)?i:i+1)};
 function gwEntry(w){if(BY['gw:'+w])return;const x=WBI[w];let rom=x?x[1]:'',mean=x?x[2]:(GN[w]||'');if(!x){const b=Object.values(BY).find(v=>v&&v.glyph===w&&v.rom);if(b)rom=b.rom;else if(GROM[w])rom=GROM[w][0]}
   BY['gw:'+w]={id:'gw:'+w,stage:'gram',pos:'noun',glyph:w,rom,meaning:mean,lvl:0,ex:'',pron:w,emo:''}}
 const gPool=(...cats)=>Object.keys(GC).filter(w=>cats.includes(GC[w])&&gUnl(w));
@@ -2276,7 +2279,7 @@ function buildGram(pid){const G=gS(),ex=[],pids=pid==='mix'?gAllowed().filter(p=
   {const m=gMatch(pids,5);if(m)ex.push(m)}return ex}
 GPAT.forEach(p=>{BY['gt:'+p.id]={id:'gt:'+p.id,stage:'gram',pos:'gteach',glyph:p.ex[0][0],rom:'',meaning:p.name,lvl:0,ex:'',pron:p.ex[0][0]}});
 function gAfter(e,ok,idk){if(!e.pid)return;const g=gS()[e.pid];g.n++;if(ok&&!idk){g.st++;g.best=Math.max(g.best,g.st)}else g.st=0}
-function startGram(pid){W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startPLes('g:'+pid)},0)}
+function startGram(pid){if(pid!=='mix'&&patLock(pid)){toast('🔒 '+patLock(pid)+'.');return}W.view='path';if(location.hash!=='#words')location.hash='words';setTimeout(()=>{LP=null;startPLes('g:'+pid)},0)}
 /* Hangul typing: 2-beolsik keys + composer */
 const KB2={q:'ㅂ',w:'ㅈ',e:'ㄷ',r:'ㄱ',t:'ㅅ',y:'ㅛ',u:'ㅕ',i:'ㅑ',o:'ㅐ',p:'ㅔ',a:'ㅁ',s:'ㄴ',d:'ㅇ',f:'ㄹ',g:'ㅎ',h:'ㅗ',j:'ㅓ',k:'ㅏ',l:'ㅣ',z:'ㅋ',x:'ㅌ',c:'ㅊ',v:'ㅍ',b:'ㅠ',n:'ㅜ',m:'ㅡ',Q:'ㅃ',W:'ㅉ',E:'ㄸ',R:'ㄲ',T:'ㅆ',O:'ㅒ',P:'ㅖ'};
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -2293,8 +2296,8 @@ function kbHTML(){const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];return `<div c
 function renderSentHome(){const G=gS();
   return `<div class="panel" style="margin-bottom:14px"><p class="label">Make your own sentences</p><h3 style="margin:2px 0">✍️ 6 patterns × your words = hundreds of sentences</h3>
   <p class="tip" style="margin:0">Each pattern: a 1-minute rule, then particles, word tiles and typing real Korean. Type with your normal keyboard (standard Korean layout: R = ㄱ, K = ㅏ…) or tap the on-screen keys.</p>
-  <div class="row" style="margin-top:10px"><button class="btn playbig" id="gmix" ${GPAT.some(p=>G[p.id].seen)?'':'disabled'}>▶ Mixed practice</button><button class="btn ghost" id="gbd">🩺 Body &amp; doctor ${S.bd?`(${bdSet().filter(w=>(S.bd.st[w.id]||0)>=INGOAL).length}/${bdSet().length})`:''}</button><button class="btn ghost" id="gpl">🚶 Places &amp; going ${S.pl?`(${plSet().filter(w=>(S.pl.st[w.id]||0)>=INGOAL).length}/${plSet().length})`:''}</button></div></div>
-  <div class="gpats">${GPAT.map((p,i)=>{const g=G[p.id],done=gDone(g);return `<button class="gpat ${done?'done':''}" data-gp="${p.id}"><span class="ge">${p.emo}</span><b>${i+1}. ${esc(p.name)}</b><code>${esc(p.f)}</code><small>${done?'✅ mastered':g.seen?gProg(g):'new'}</small></button>`}).join('')}</div>`}
+  <div class="row" style="margin-top:10px"><button class="btn playbig" id="gmix" ${GPAT.some(p=>G[p.id].seen)?'':'disabled'}>▶ Mixed practice</button><button class="btn ghost" id="gbd">🩺 Body &amp; doctor ${S.bd?`(${bdSet().filter(w=>(S.bd.st[w.id]||0)>=INGOAL).length}/${bdSet().length})`:''}</button><button class="btn ghost" id="gpl" ${bdSolid()?'':'disabled title="Unlocks when Body & doctor is solid" style="opacity:.5"'}>${bdSolid()?'🚶':'🔒'} Places &amp; going ${S.pl?`(${plSet().filter(w=>(S.pl.st[w.id]||0)>=INGOAL).length}/${plSet().length})`:''}</button></div></div>
+  <div class="gpats">${GPAT.map((p,i)=>{const g=G[p.id],done=gDone(g),lk=patLock(p.id);return `<button class="gpat ${done?'done':''}" data-gp="${p.id}" ${lk?'disabled style="opacity:.5"':''}><span class="ge">${lk?'🔒':p.emo}</span><b>${i+1}. ${esc(p.name)}</b><code>${esc(p.f)}</code><small>${done?'✅ mastered':lk?esc(lk):g.seen?gProg(g):'new'}</small></button>`}).join('')}</div>`}
 
 /* ---------- SIMPLE HOME (one button) ---------- */
 const RGOAL=3;
@@ -2703,10 +2706,10 @@ const RTP=[
 let RT=null;
 const rtNorm=t=>' '+String(t||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/n't/g,' not').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
 function rtOk(typed,keys){const T=rtNorm(typed);if(T.trim().length<1)return false;return keys.split('|').every(g=>g.split('/').some(a=>T.includes(' '+a)))}
-function rtUnlocked(P){if(P.pl)return !!(S.pl&&Object.keys(S.pl.taught||{}).length>=10);return !P.bd||!!(S.bd&&Object.keys(S.bd.taught||{}).length>=10)}
+function rtUnlocked(P){if(P.pl)return plSolid();return !P.bd||bdSolid()}
 function renderTrans(){const R=S.rt||{};
   if(!RT){return `<div class="panel" style="margin-bottom:14px"><p class="label">Read &amp; translate</p><h3 style="margin:2px 0">📖 Read Korean, write it in English</h3><p class="tip" style="margin:0">Each paragraph only uses words and patterns you know. Read each line, type what it means in English, then check. Small new bits are explained at the top.</p></div>
-    <div class="rdlist">${RTP.map((P,i)=>{const u=rtUnlocked(P),r=R[i];return `<button class="rdi" data-rt="${i}" ${u?'':'disabled style="opacity:.55"'}><b>${P.e} ${esc(P.t)}</b><span class="ko" style="font-size:15px">${esc(P.s[0][0])} …</span><small>${P.s.length} lines${r?` · best ${r.best}/${P.s.length}`:''}${u?'':P.pl?' · 🔒 after a 🚶 Places &amp; going round':' · 🔒 after a 🩺 Body &amp; doctor round'}</small></button>`}).join('')}</div>`}
+    <div class="rdlist">${RTP.map((P,i)=>{const u=rtUnlocked(P),r=R[i];return `<button class="rdi" data-rt="${i}" ${u?'':'disabled style="opacity:.55"'}><b>${P.e} ${esc(P.t)}</b><span class="ko" style="font-size:15px">${esc(P.s[0][0])} …</span><small>${P.s.length} lines${r?` · best ${r.best}/${P.s.length}`:''}${u?'':P.pl?' · 🔒 when 🚶 Places &amp; going is solid':' · 🔒 when 🩺 Body &amp; doctor is solid'}</small></button>`}).join('')}</div>`}
   const P=RTP[RT.i];
   return `<div class="panel" style="max-width:720px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost small" id="rtx">✕</button><b>${P.e} ${esc(P.t)}</b><button class="btn ghost small" id="rtall">🔊 All</button></div>
    ${P.g.length?`<div class="tip" style="margin:10px 0 0">New bits: ${P.g.map(x=>`<b class="ko">${esc(x[0])}</b> = ${esc(x[1])}`).join(' · ')}</div>`:''}
